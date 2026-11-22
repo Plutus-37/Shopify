@@ -5,13 +5,12 @@ Une application centrale pour tous nos business (2 associés). Chaque business =
 Des **sous-agents contrôleurs** vérifient le travail. Plus on va vers le centre, plus c'est global : le **Chef** (agent Pilotage) consolide tout.
 Le perso est EXCLU de ce système.
 
-## Carte des cercles
-- CENTRE : Pilotage (chef) → bilan hebdo + PDF global mensuel
-- Produits digitaux : SaaS (n), Jeux Roblox (n)
-- Commerce : Shopify (n, dropshipping), Vinted, Marque de vêtements (dormant)
-- Services : Accompagnements (2)
-- Média : Clipping promo (vers nos projets), Clipping monétisé (GTA 6, etc.)
-- Transverse : Finance (PDF), Bourse (veille hebdo, dormant)
+## Carte (2 niveaux)
+- **Centre : le Chef** (skill `pilotage`) → bilan hebdo + PDF global mensuel.
+- **Projets** autour du Chef. Chaque projet a ses propres agents (ex. SaaS : Créateur, Portefeuille, Comptable) :
+  SaaS · Jeux Roblox · Shopify (dormant) · Vinted · Marque de vêtements (dormant) · Accompagnements · Clipping · Bourse (dormant)
+- Chaque projet a un agent **Comptable** (skill `finance`) : ce qu'on a gagné, ce qu'on doit, PDF mensuel.
+- La liste à jour des projets et agents est dans `app/data.js`.
 
 ## Règles pour tous les agents
 1. Un agent = une mission = un livrable mesurable. Utilise le skill du cercle concerné.

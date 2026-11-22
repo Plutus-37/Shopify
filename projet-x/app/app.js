@@ -1,163 +1,122 @@
-import { DOMAINES, CERCLES, STATUTS } from './data.js';
+import { PROJETS, FLUX, STATUTS } from './data.js';
 import { renderGraph } from './graph.js';
 
 const $ = sel => document.querySelector(sel);
 const view = $('#view');
-const DOT = { actif: 'var(--ok)', construction: 'var(--wip)', dormant: 'var(--sleep)' };
-
-const NAV = [
-  { section: 'Pilotage', items: [
-    { href: '#/aujourdhui', label: 'Aujourd’hui' },
-    { href: '#/ecosysteme', label: 'Écosystème' },
-    { href: '#/equipe', label: 'Équipe d’agents' },
-  ]},
-  { section: 'Cercles', items: CERCLES.filter(c => c.domaine !== 'transverse')
-      .map(c => ({ href: `#/cercle/${c.id}`, label: c.nom, dot: DOT[c.statut] })) },
-  { section: 'Finances', items: [
-    { href: '#/cercle/finance', label: 'Rapports PDF' },
-    { href: '#/cercle/bourse', label: 'Bourse' },
-  ]},
-];
+const DOT = { actif: 'var(--teal)', construction: 'var(--accent)', dormant: 'var(--sleep)' };
 
 function renderNav(hash) {
-  $('#nav').innerHTML = NAV.map(s => `
-    <div class="nav-section">${s.section}</div>
-    ${s.items.map(i => `
-      <a class="nav-link ${hash === i.href ? 'active' : ''}" href="${i.href}">
-        <span>${i.label}</span>
-        ${i.dot ? `<span class="nav-dot" style="background:${i.dot}"></span>` : ''}
-      </a>`).join('')}
-  `).join('');
+  const link = (href, label, dot) => `
+    <a class="nav-link ${hash === href || hash.startsWith(href + '/') ? 'active' : ''}" href="${href}">
+      <span>${label}</span>${dot ? `<span class="nav-dot" style="background:${dot}"></span>` : ''}
+    </a>`;
+  $('#nav').innerHTML = `
+    <div class="nav-section">Pilotage</div>
+    ${link('#/carte', 'Carte')}
+    ${link('#/chef', 'Le Chef')}
+    <div class="nav-section">Projets</div>
+    ${PROJETS.map(p => link(`#/projet/${p.id}`, p.nom, DOT[p.statut])).join('')}`;
 }
 
 const badge = s => `<span class="badge ${s}">${STATUTS[s]}</span>`;
-const nomDomaine = id => DOMAINES.find(d => d.id === id)?.nom ?? '';
+const nbAgents = PROJETS.reduce((n, p) => n + p.agents.length, 0);
 
-// ---------- Vues ----------
 const VUES = {
-  aujourdhui() {
-    const actifs = CERCLES.filter(c => c.statut === 'actif').length;
+  carte() {
     return {
-      titre: 'Aujourd’hui',
+      titre: 'Carte',
       html: `
-        <p class="eyebrow">Pilotage · Vue du jour</p>
-        <h1>Aujourd’hui</h1>
-        <p class="lead">Le Chef consolide ici l’état de tous les cercles. Les chiffres apparaîtront dès que les sources de données seront branchées.</p>
-        <div class="grid">
-          ${kpi('Chiffre d’affaires du mois', '—', 'À brancher : Vinted, Shopify, Stripe')}
-          ${kpi('Vidéos publiées (7 j)', '—', 'À brancher : planificateur')}
-          ${kpi('Cercles actifs', `${actifs} / ${CERCLES.length}`, 'Les autres sont en construction ou dormants')}
-          ${kpi('Agents', `${CERCLES.length + 2}`, 'Un par cercle + Chef + Vérificateur')}
-        </div>
-        <h2 class="section-title">Bilan du Chef</h2>
-        <div class="card"><p class="empty">Le bilan hebdomadaire apparaîtra ici chaque lundi : ce qui avance, ce qui bloque, 3 priorités.</p></div>
-        <h2 class="section-title">Feuille de route</h2>
-        <div class="card"><ul class="clean">
-          <li>✅ Phase 0 — Structure, compétences des agents, schéma de base</li>
-          <li>🟡 Phase 1 — Clipping v0 : comptes, tableur, cahiers des agents</li>
-          <li>⚪ Phase 2 — Données et finance : Vinted via Gmail, premier PDF mensuel</li>
-          <li>🟡 Phase 3 — Tableau de bord (cette application)</li>
-          <li>⚪ Phase 4 — Agents métier : SaaS, Roblox, accompagnements, Shopify</li>
-          <li>⚪ Phase 5 — Montée en charge</li>
-        </ul></div>`,
-    };
-  },
-
-  ecosysteme() {
-    return {
-      titre: 'Écosystème',
-      html: `
-        <p class="eyebrow">Pilotage · L’écosystème</p>
-        <h1>Écosystème</h1>
-        <p class="lead">Au centre, le Chef. Premier anneau : les grands domaines. Deuxième anneau : chaque business et son agent. Les pointillés orange sont les flux de trafic. Cliquez sur un cercle pour l’ouvrir.</p>
-        <div class="graph-wrap">
-          <div id="graph"></div>
-          <div class="legend">
-            <span><i></i>Rattachement</span>
-            <span><i class="flux"></i>Flux de trafic</span>
-            <span>Contour pointillé : cercle dormant</span>
-          </div>
+        <p class="eyebrow">Pilotage</p>
+        <h1>La carte</h1>
+        <p class="lead">Au centre, le Chef. Autour, nos projets. Cliquez sur un projet pour voir ses agents.</p>
+        <div class="graph-wrap"><div id="graph"></div>
+          <div class="legend"><span><i class="flux"></i>Flux de trafic (survolez Clipping)</span><span><i class="dormant"></i>Projet dormant</span></div>
         </div>`,
       after() {
-        renderGraph($('#graph'), n => {
-          if (n.type === 'core') location.hash = '#/aujourdhui';
-          else if (n.type === 'domaine') location.hash = `#/domaine/${n.id}`;
-          else location.hash = `#/cercle/${n.id}`;
-        });
+        renderGraph($('#graph'), {
+          centre: { nom: 'Chef', sous: 'Vue d’ensemble' },
+          enfants: PROJETS.map(p => ({ id: p.id, nom: p.nom, statut: p.statut, kind: 'projet' })),
+          flux: FLUX,
+        }, n => { location.hash = n === 'centre' ? '#/chef' : `#/projet/${n.id}`; });
       },
     };
   },
 
-  equipe() {
-    const agents = [
-      { nom: 'Chef (Pilotage)', role: 'Bilan hebdo, priorités, PDF global', href: '#/aujourdhui', statut: 'construction' },
-      { nom: 'Vérificateur', role: 'Contrôle le travail des autres agents avant validation', href: '#/equipe', statut: 'actif' },
-      ...CERCLES.map(c => ({ nom: c.nom, role: c.mission, href: `#/cercle/${c.id}`, statut: c.statut })),
-    ];
+  chef() {
+    const actifs = PROJETS.filter(p => p.statut === 'actif').length;
     return {
-      titre: 'Équipe d’agents',
+      titre: 'Le Chef',
       html: `
-        <p class="eyebrow">Pilotage · L’équipe</p>
-        <h1>Équipe d’agents</h1>
-        <p class="lead">Un agent par cercle, chacun avec une compétence précise et un livrable mesurable. Le Vérificateur contrôle, le Chef consolide.</p>
+        <a class="back" href="#/carte">← Carte</a>
+        <p class="eyebrow">Centre · Vue d’ensemble</p>
+        <h1>Le Chef</h1>
+        <p class="lead">Il consolide tous les projets : bilan chaque lundi, PDF global chaque mois, et les 3 priorités de la semaine.</p>
         <div class="grid">
-          ${agents.map(a => `
-            <a class="card" href="${a.href}">
-              <h3>${a.nom}</h3>
-              <p>${a.role}</p>
-              <div style="margin-top:12px">${badge(a.statut)}</div>
-            </a>`).join('')}
-        </div>`,
+          ${kpi('Chiffre d’affaires du mois', '—', 'Sources à brancher')}
+          ${kpi('À payer ce mois', '—', 'Sources à brancher')}
+          ${kpi('Projets actifs', `${actifs} / ${PROJETS.length}`, 'Les autres sont en construction ou dormants')}
+          ${kpi('Agents', `${nbAgents + 2}`, 'Dans les projets, plus le Chef et le Vérificateur')}
+        </div>
+        <h2 class="section-title">Bilan de la semaine</h2>
+        <div class="card"><p class="empty">Apparaîtra chaque lundi : ce qui avance, ce qui bloque, 3 priorités.</p></div>
+        <h2 class="section-title">PDF global</h2>
+        <div class="card"><p class="empty">Le premier rapport consolidé apparaîtra le 1er du mois.</p></div>`,
     };
   },
 
-  domaine(id) {
-    const d = DOMAINES.find(x => x.id === id);
-    if (!d) return VUES.introuvable();
-    const enfants = CERCLES.filter(c => c.domaine === id);
-    return {
-      titre: d.nom,
-      html: `
-        <a class="back" href="#/ecosysteme">← Écosystème</a>
-        <p class="eyebrow">Domaine</p>
-        <h1>${d.nom}</h1>
-        <p class="lead">Vue consolidée des cercles de ce domaine.</p>
-        <div class="grid">
-          ${enfants.map(c => `
-            <a class="card" href="#/cercle/${c.id}">
-              <h3>${c.nom}</h3><p>${c.mission}</p>
-              <div style="margin-top:12px">${badge(c.statut)}</div>
-            </a>`).join('')}
-        </div>`,
-    };
-  },
-
-  cercle(id) {
-    const c = CERCLES.find(x => x.id === id);
-    if (!c) return VUES.introuvable();
-    const lien = c.lien
-      ? `<a class="btn" href="${c.lien.url || '#'}" target="_blank" rel="noopener" ${c.lien.url ? '' : 'aria-disabled="true"'}>${c.lien.texte}</a>
-         ${c.lien.url ? '' : '<p class="empty" style="margin-top:8px">Lien à configurer dans data.js.</p>'}`
+  projet(id, agentId) {
+    const p = PROJETS.find(x => x.id === id);
+    if (!p) return VUES.introuvable();
+    if (agentId) return VUES.agent(p, agentId);
+    const lien = p.lien
+      ? `<p><a class="btn" href="${p.lien.url || '#'}" target="_blank" rel="noopener" ${p.lien.url ? '' : 'aria-disabled="true"'}>${p.lien.texte}</a></p>
+         ${p.lien.url ? '' : '<p class="empty">Lien à configurer dans data.js.</p>'}`
       : '';
     return {
-      titre: c.nom,
+      titre: p.nom,
       html: `
-        <a class="back" href="#/domaine/${c.domaine}">← ${nomDomaine(c.domaine)}</a>
-        <p class="eyebrow">${nomDomaine(c.domaine)} · Agent ${c.skill}</p>
-        <h1>${c.nom}</h1>
-        <p class="lead">${c.mission}</p>
-        <div style="margin-bottom:24px">${badge(c.statut)}</div>
+        <a class="back" href="#/carte">← Carte</a>
+        <p class="eyebrow">Projet · ${STATUTS[p.statut]}</p>
+        <h1>${p.nom}</h1>
+        <p class="lead">${p.idee}</p>
         ${lien}
-        <div class="grid" style="margin-top:20px">
-          <div class="card"><h3>Livrables de l’agent</h3><ul class="clean">${c.livrables.map(l => `<li>${l}</li>`).join('')}</ul></div>
-          <div class="card"><h3>Chantiers en cours</h3><p class="empty">Aucun chantier enregistré.</p></div>
-          <div class="card"><h3>Rapports PDF</h3><p class="empty">Le premier rapport mensuel apparaîtra ici.</p></div>
+        <div class="graph-wrap"><div id="graph"></div></div>
+        <h2 class="section-title">Les agents</h2>
+        <div class="grid">
+          ${p.agents.map(a => `
+            <a class="card" href="#/projet/${p.id}/${a.id}">
+              <h3>${a.nom}</h3><p>${a.role}</p>
+            </a>`).join('')}
+        </div>`,
+      after() {
+        renderGraph($('#graph'), {
+          centre: { nom: p.nom.length > 10 ? p.nom.split(' ')[0] : p.nom },
+          enfants: p.agents.map(a => ({ id: a.id, nom: a.nom, kind: 'agent' })),
+        }, n => { location.hash = n === 'centre' ? '#/carte' : `#/projet/${p.id}/${n.id}`; });
+      },
+    };
+  },
+
+  agent(p, agentId) {
+    const a = p.agents.find(x => x.id === agentId);
+    if (!a) return VUES.introuvable();
+    return {
+      titre: a.nom,
+      html: `
+        <a class="back" href="#/projet/${p.id}">← ${p.nom}</a>
+        <p class="eyebrow">${p.nom} · Agent</p>
+        <h1>${a.nom}</h1>
+        <p class="lead">${a.role}</p>
+        <div class="grid">
+          <div class="card"><h3>Livrables</h3><ul class="clean">${a.livrables.map(l => `<li>${l}</li>`).join('')}</ul></div>
+          <div class="card"><h3>Dernier travail</h3><p class="empty">Rien pour l’instant.</p></div>
+          <div class="card"><h3>Contrôle</h3><p>Chaque livrable est vérifié par le Vérificateur, puis validé par nous.</p></div>
         </div>`,
     };
   },
 
   introuvable() {
-    return { titre: 'Introuvable', html: `<h1>Page introuvable</h1><a class="back" href="#/aujourdhui">← Retour</a>` };
+    return { titre: 'Introuvable', html: `<h1>Page introuvable</h1><a class="back" href="#/carte">← Carte</a>` };
   },
 };
 
@@ -165,11 +124,10 @@ function kpi(label, value, hint) {
   return `<div class="card kpi"><div class="label">${label}</div><div class="value">${value}</div><div class="hint">${hint}</div></div>`;
 }
 
-// ---------- Routeur ----------
 function route() {
-  const hash = location.hash || '#/aujourdhui';
-  const [, nom, param] = hash.split('/');
-  const vue = (VUES[nom] || VUES.introuvable)(param);
+  const hash = location.hash || '#/carte';
+  const [, nom, ...params] = hash.split('/');
+  const vue = (VUES[nom] && nom !== 'agent' ? VUES[nom] : VUES.introuvable)(...params);
   view.innerHTML = vue.html;
   vue.after?.();
   $('#topTitle').textContent = vue.titre;
