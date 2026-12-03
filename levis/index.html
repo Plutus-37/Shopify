@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PLI — Levi's 501 Blanc (concept)</title>
+<meta name="description" content="Concept de site scrollytelling autour du jean blanc 501. Projet non officiel, non affilié à Levi Strauss & Co.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Chargement -->
+<div id="loader" aria-hidden="true">
+  <svg class="mark" viewBox="0 0 100 100"><path class="mark-body" d="M6 6H64L94 36V94H6Z"/><path class="mark-fold" d="M64 6V36H94Z"/></svg>
+  <span id="loader-pct">0</span>
+</div>
+
+<!-- Avertissement mobile -->
+<div id="desktop-only" hidden>
+  <div>
+    <p class="label">PLI — Concept</p>
+    <p class="h3">Cette expérience est conçue pour un écran d'ordinateur.</p>
+    <p class="body">Ouvre-la sur PC pour voir les transitions telles qu'elles ont été pensées.</p>
+    <button type="button" id="desktop-only-continue">Continuer quand même</button>
+  </div>
+</div>
+
+<!-- Interface fixe -->
+<header id="hud">
+  <a class="brand" href="#" data-top>
+    <svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><path class="mark-body" d="M6 6H64L94 36V94H6Z"/><path class="mark-fold" d="M64 6V36H94Z"/></svg>
+    <span>PLI</span>
+  </a>
+  <p class="chapter"><span id="chap-num">01</span><span class="sep">/06</span><span id="chap-name">Ouverture</span></p>
+  <p class="disclaimer">Concept non officiel</p>
+  <div id="progress"><i></i></div>
+</header>
+
+<!-- Scène fixe : tout ce qui bouge vit ici -->
+<main id="stage" aria-label="Présentation du jean blanc 501">
+
+  <!-- 01 · Ouverture (sera brisée en éclats) -->
+  <section id="hero" class="hero">
+    <div class="hero-left">
+      <p class="label">Levi's · 501 Original · Blanc</p>
+      <h1 class="hero-title">LEVI'S</h1>
+      <p class="hero-slogan">Quality never goes out of style.</p>
+      <p class="hero-sub">La qualité ne se démode jamais.</p>
+    </div>
+    <div class="hero-right">
+      <svg class="mark hero-mark" viewBox="0 0 100 100" aria-hidden="true"><path class="mark-body" d="M6 6H64L94 36V94H6Z"/><path class="mark-fold" d="M64 6V36H94Z"/></svg>
+      <p class="hero-mark-name">PLI</p>
+      <p class="label hero-mark-cap">Studio — présente</p>
+    </div>
+    <p class="hero-hint label"><i></i>Fais défiler</p>
+  </section>
+  <div id="shards" aria-hidden="true"></div>
+  <svg id="cracks" aria-hidden="true"></svg>
+
+  <!-- 02 · La chute / 03 · L'enfilage -->
+  <img id="cowboy" class="sprite" src="img/cowboy.webp" alt="Mascotte cow-boy portant le jean blanc" draggable="false">
+  <img id="jeans" class="sprite" src="img/jeans.webp" alt="Jean blanc 501" draggable="false">
+  <img id="hand" class="sprite" src="img/hand.webp" alt="" draggable="false">
+
+  <!-- 04 · Course + schémas -->
+  <div id="puffs" aria-hidden="true"></div>
+  <div id="runner" class="sprite" aria-hidden="true">
+    <svg class="speedlines" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 30H70M10 48H86M0 66H62"/></svg>
+    <img src="img/run-a.webp" alt="" draggable="false">
+    <img src="img/run-b.webp" alt="" draggable="false">
+  </div>
+  <section id="panel" aria-label="Le jean sous tous les angles">
+    <div class="panel-head txt-static">
+      <p class="label">04 — Sous tous les angles</p>
+      <h2 class="h2">Rien à cacher.</h2>
+      <p class="body">Face, dos, profil, détail&nbsp;: sur un 501, chaque couture a une fonction.</p>
+    </div>
+    <div class="figs" id="figs"></div>
+  </section>
+
+  <!-- 05 · Origine -->
+  <svg id="globe" aria-hidden="true"></svg>
+  <svg id="fx" aria-hidden="true">
+    <defs>
+      <linearGradient id="tailGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#111" stop-opacity="0"/>
+        <stop offset="1" stop-color="#111" stop-opacity=".22"/>
+      </linearGradient>
+    </defs>
+    <path id="tail" fill="url(#tailGrad)"/>
+    <path id="tail-lines" fill="none" stroke="#111" stroke-width="1.2" stroke-linecap="round"/>
+    <circle id="ring1" class="ring" r="0"/>
+    <circle id="ring2" class="ring" r="0"/>
+  </svg>
+  <div id="ball" aria-hidden="true"></div>
+  <div id="beam" aria-hidden="true"><i class="beam-head"></i></div>
+  <div id="pin" aria-hidden="true"><i></i></div>
+  <p id="pin-label" class="label">San Francisco, CA<br><span>37°46′ N · 122°25′ O</span></p>
+
+  <!-- Textes des scènes -->
+  <article class="txt" id="t2">
+    <p class="label">02 — La chute</p>
+    <h2 class="h2">Une marque qui ne tombera jamais dans l'oubli.</h2>
+    <p class="body">Fondée en 1853 à San Francisco par Levi Strauss, la maison traverse plus de 170&nbsp;ans sans quitter les garde-robes.</p>
+  </article>
+
+  <article class="txt" id="t3">
+    <p class="label">03 — L'enfilage</p>
+    <h2 class="h2">Coupe droite. Taille normale. Braguette à&nbsp;boutons.</h2>
+    <p class="body">Le 501 a gardé l'essentiel de ce qu'il était pour les travailleurs de l'Ouest américain&nbsp;: cinq poches, des rivets en cuivre, une toile de coton solide. En blanc, sa version la plus nette.</p>
+  </article>
+
+  <article class="txt" id="t5">
+    <p class="label">05 — Origine</p>
+    <h2 class="h2">Américain depuis le premier rivet.</h2>
+    <p class="body">Le 20&nbsp;mai 1873, Levi Strauss et le tailleur Jacob Davis obtiennent le brevet du pantalon de travail renforcé par des rivets. Le numéro de lot 501 apparaît en 1890.</p>
+  </article>
+
+  <article class="txt" id="t6">
+    <p class="label">06 — Fin</p>
+    <h2 class="outro-title">LEVI'S 501</h2>
+    <p class="h3">Blanc. Original. Depuis 1873.</p>
+    <p class="body small">Concept publicitaire non officiel réalisé par Studio PLI. Non affilié à Levi Strauss &amp; Co. Marques citées à titre d'exemple.</p>
+    <button type="button" class="again" data-top>↑ Revoir depuis le début</button>
+  </article>
+  <img id="cowboy-end" class="sprite" src="img/cowboy.webp" alt="" draggable="false">
+</main>
+
+<!-- Hauteur de défilement (fixée en JS) -->
+<div id="scroll-space" aria-hidden="true"></div>
+
+<script src="vendor/lenis.min.js"></script>
+<script src="vendor/d3-array.min.js"></script>
+<script src="vendor/d3-geo.min.js"></script>
+<script src="vendor/topojson-client.min.js"></script>
+<script src="js/world-110m.js"></script>
+<script src="js/schematics.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
