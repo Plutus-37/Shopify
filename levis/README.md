@@ -6,7 +6,7 @@ et des transformations pilotées par le défilement.
 ## Ouvrir le site
 1. Télécharger le dossier `levis/` (sur GitHub : branche `claude/levi-white-jeans-showcase-00nyhj`
    → bouton **Code → Download ZIP**, puis dézipper).
-2. Double-cliquer sur `levis/index.html`. Fonctionne hors ligne, sans serveur.
+2. Double-cliquer sur `levis/index.html` (connexion internet nécessaire : police Archivo via Google Fonts, d3-geo via jsDelivr).
 3. Faire défiler à la molette. Le bouton « Revoir » en fin de page rembobine tout.
 
 ## Les 6 scènes
@@ -32,10 +32,10 @@ Astuce : dans la console du navigateur (F12), `PLI.go(7.3)` saute directement à
 - `js/main.js` — moteur des scènes
 - `js/schematics.js` — schémas techniques du jean (SVG dessinés à la main) + boule froissée
 - `img/` — jean détouré, main détourée, mascotte (debout + 2 poses de course générées avec Higgsfield)
-- `vendor/` — Lenis (défilement fluide), d3-geo + topojson (globe)
+- `js/world-mesh.js` — frontières du globe (Natural Earth 1:110m simplifié). d3-geo est chargé depuis jsDelivr
 
 ## Mentions
 Concept non officiel, non affilié à Levi Strauss & Co. Le nom et la marque Levi's, ainsi que la photo
 produit, appartiennent à leurs ayants droit : ne pas publier en ligne sans autorisation.
 La mascotte est un personnage original (style bande dessinée franco-belge), pas Lucky Luke.
-Police Archivo : SIL Open Font License (`fonts/OFL-Archivo.txt`). Carte : Natural Earth (domaine public).
+Police Archivo (Google Fonts) : SIL Open Font License. Carte : Natural Earth (domaine public).

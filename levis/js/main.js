@@ -228,8 +228,7 @@
     L.lastRot = null;
     L.globeOrigin = [L.gx - R - pad, L.gy - R - pad];
   }
-  const WORLD = window.WORLD_110M;
-  const MESH = topojson.mesh(WORLD, WORLD.objects.countries);
+  const MESH = window.WORLD_MESH;
   const GRAT = d3.geoGraticule10();
   const SF = [-122.42, 37.77];
   const ROT_FINAL = [98, -27];
@@ -247,13 +246,15 @@
   /* ---------- Mise en page (au chargement et au redimensionnement) ---------- */
   function layout() {
     vw = innerWidth; vh = innerHeight;
+    // téléphone en portrait : texte en haut, personnages en bas, centrés
+    const port = vw / vh < 0.8;
     el.space.style.height = (T.end + 1) * vh + 'px';
 
     // jean (photo)
-    L.cx = 0.665 * vw;
-    L.JH = 0.70 * vh; L.JW = L.JH * IMG.jeans[0] / IMG.jeans[1];
-    L.catchTop = 0.14 * vh;
-    L.liftDist = 0.2 * vh;
+    L.cx = (port ? 0.5 : 0.665) * vw;
+    L.JH = (port ? 0.44 : 0.70) * vh; L.JW = L.JH * IMG.jeans[0] / IMG.jeans[1];
+    L.catchTop = (port ? 0.5 : 0.14) * vh;
+    L.liftDist = (port ? 0.12 : 0.2) * vh;
     size(el.jeans, L.JW, L.JH);
     el.jeans.style.transformOrigin = `${L.JW / 2}px ${0.02 * L.JH}px`;
     // main
@@ -262,8 +263,8 @@
     size(el.hand, L.HW, L.HH);
     el.hand.style.transformOrigin = `${PINCH[0] * L.HW}px ${PINCH[1] * L.HH}px`;
     // mascotte debout
-    L.CH = 0.86 * vh; L.CW = L.CH * IMG.cowboy[0] / IMG.cowboy[1];
-    L.cowTop = 0.085 * vh; L.feetY = L.cowTop + L.CH;
+    L.CH = (port ? 0.54 : 0.86) * vh; L.CW = L.CH * IMG.cowboy[0] / IMG.cowboy[1];
+    L.cowTop = (port ? 0.42 : 0.085) * vh; L.feetY = L.cowTop + L.CH;
     size(el.cowboy, L.CW, L.CH); size(el.cowboyEnd, L.CW, L.CH);
     el.cowboy.style.transformOrigin = el.cowboyEnd.style.transformOrigin = `${L.CW / 2}px ${L.CH}px`;
     // cible du jean sur la mascotte
@@ -272,7 +273,7 @@
     L.dropSx = (COW_JEANS.w * L.CW) / L.JW;
     L.dropCx = L.cx - L.CW / 2 + COW_JEANS.cx * L.CW;
     // course
-    L.RH = 0.61 * vh; L.RW = L.RH * IMG.run[0] / IMG.run[1];
+    L.RH = (port ? 0.34 : 0.61) * vh; L.RW = L.RH * IMG.run[0] / IMG.run[1];
     size(el.runner, L.RW, L.RH);
     el.runner.style.transformOrigin = `${L.RW / 2}px ${L.RH}px`;
     L.runDist = 0.5 * vw;
@@ -287,14 +288,14 @@
     });
     L.merge = [0.5 * vw, 0.47 * vh];
     // globe
-    L.R = Math.min(0.33 * vh, 0.24 * vw);
-    L.gx = 0.665 * vw; L.gy = 0.6 * vh;
+    L.R = port ? Math.min(0.42 * vw, 0.22 * vh) : Math.min(0.33 * vh, 0.24 * vw);
+    L.gx = (port ? 0.5 : 0.665) * vw; L.gy = (port ? 0.68 : 0.6) * vh;
     buildGlobe();
     drawGlobe(ROT_FINAL[0]);
     const sf = L.proj(SF);
     L.sf = [L.globeOrigin[0] + sf[0], L.globeOrigin[1] + sf[1]];
-    L.windup = [0.22 * vw, 0.17 * vh];
-    L.ballSize = Math.min(0.24 * vh, 220);
+    L.windup = port ? [0.2 * vw, 0.42 * vh] : [0.22 * vw, 0.17 * vh];
+    L.ballSize = Math.min(0.24 * vh, 220, port ? 0.34 * vw : 1e9);
     el.ball.style.width = el.ball.style.height = L.ballSize + 'px';
     el.ball.style.margin = `${-L.ballSize / 2}px 0 0 ${-L.ballSize / 2}px`;
     el.fxSvg = el.fxSvg || $('#fx');
@@ -637,12 +638,11 @@
     }
   }
 
-  /* ---------- Boucle ---------- */
-  let lenis = null, lastT = -1;
-  function currentT() {
-    const y = lenis ? lenis.scroll : window.scrollY;
-    return Math.max(0, y / vh);
-  }
+  /* ---------- Boucle ----------
+     Défilement natif + lissage maison : la position affichée (smoothY)
+     rattrape la vraie position (scrollY) de façon exponentielle. */
+  let smoothY = 0, lastT = -1, lastNow = 0, rewind = null;
+  function currentT() { return Math.max(0, smoothY / vh); }
   function render(force) {
     const t = currentT();
     const timeDriven = (t > T.shake[0] && t < T.fall + 0.5) || (t > T.catch && t < T.drop[0]);
@@ -658,11 +658,20 @@
     hud(t);
   }
   function loop(time) {
-    now = time;
-    if (lenis) lenis.raf(time);
+    const dt = Math.min(64, time - (lastNow || time));
+    lastNow = now = time;
+    if (rewind) {
+      const k = clamp((time - rewind.t0) / rewind.dur);
+      window.scrollTo(0, rewind.from * (1 - (1 - Math.pow(1 - k, 3))));
+      if (k >= 1) rewind = null;
+    }
+    const target = window.scrollY;
+    smoothY += (target - smoothY) * (1 - Math.exp(-dt / 110));
+    if (Math.abs(target - smoothY) < 0.4) smoothY = target;
     render(false);
     requestAnimationFrame(loop);
   }
+  const stopRewind = () => { rewind = null; };
 
   /* ---------- Démarrage ---------- */
   function preload() {
@@ -680,21 +689,22 @@
     window.scrollTo(0, 0);
     buildFigs();
     layout();
-    if (window.Lenis) {
-      lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.85, smoothWheel: true });
-    }
+    smoothY = window.scrollY;
     document.querySelectorAll('[data-top]').forEach(b => b.addEventListener('click', e => {
       e.preventDefault();
-      if (lenis) lenis.scrollTo(0, { duration: 4.2, easing: x => 1 - Math.pow(1 - x, 3) });
-      else window.scrollTo({ top: 0, behavior: 'smooth' });
+      const from = window.scrollY;
+      if (from > 0) rewind = { from, t0: performance.now(), dur: Math.min(4200, 900 + from / vh * 300) };
     }));
+    addEventListener('wheel', stopRewind, { passive: true });
+    addEventListener('touchstart', stopRewind, { passive: true });
+    addEventListener('keydown', stopRewind);
     let rt;
-    addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { layout(); if (lenis) lenis.resize(); }, 120); });
+    addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { const t = currentT(); layout(); window.scrollTo(0, t * vh); smoothY = t * vh; render(true); }, 120); });
     document.body.classList.add('ready');
     requestAnimationFrame(loop);
 
     // écran trop petit : prévenir (le site est pensé pour PC)
-    const small = matchMedia('(max-width: 899px)').matches;
+    const small = matchMedia('(max-width: 599px)').matches;
     const gate = $('#desktop-only');
     if (small) {
       gate.hidden = false;
@@ -705,7 +715,7 @@
   // API de débogage : PLI.go(4.5) saute à un instant précis de la chronologie
   window.PLI = {
     T,
-    go(t) { const y = t * vh; if (lenis) lenis.scrollTo(y, { immediate: true }); else window.scrollTo(0, y); render(true); },
+    go(t) { const y = t * vh; rewind = null; window.scrollTo(0, y); smoothY = y; render(true); },
   };
 
   preload().then(start);

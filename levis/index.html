@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PLI — Levi's 501 Blanc (concept)</title>
 <meta name="description" content="Concept de site scrollytelling autour du jean blanc 501. Projet non officiel, non affilié à Levi Strauss & Co.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -32,7 +35,7 @@
     <span>PLI</span>
   </a>
   <p class="chapter"><span id="chap-num">01</span><span class="sep">/06</span><span id="chap-name">Ouverture</span></p>
-  <p class="disclaimer">Concept non officiel</p>
+  <p class="disclaimer"><span class="d-long">Concept non officiel · non affilié à Levi Strauss &amp; Co.</span><span class="d-short">Concept non officiel</span></p>
   <div id="progress"><i></i></div>
 </header>
 
@@ -129,11 +132,9 @@
 <!-- Hauteur de défilement (fixée en JS) -->
 <div id="scroll-space" aria-hidden="true"></div>
 
-<script src="vendor/lenis.min.js"></script>
-<script src="vendor/d3-array.min.js"></script>
-<script src="vendor/d3-geo.min.js"></script>
-<script src="vendor/topojson-client.min.js"></script>
-<script src="js/world-110m.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
+<script src="js/world-mesh.js"></script>
 <script src="js/schematics.js"></script>
 <script src="js/main.js"></script>
 </body>
