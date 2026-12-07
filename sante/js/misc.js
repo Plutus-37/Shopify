@@ -58,7 +58,7 @@
         <div class="ring-sm">${A.ring(t.kcal, G.kcal)}</div>
         <div class="grow"><div class="eyebrow">Nutrition du jour</div><div class="mt8 tnum"><b style="font-size:22px">${fmt(t.kcal)}</b><span class="mute"> / ${fmt(G.kcal)} kcal</span></div>
         <div class="mute small tnum">P ${fmt(t.p)} / ${G.p} g · G ${fmt(t.c)} · L ${fmt(t.f)}</div></div></div></div>
-      <div class="card mt16"><div class="row between"><div class="eyebrow">Cette semaine</div><span class="mute small">${wkW.length} séance${wkW.length > 1 ? 's' : ''} · ${fmt(wkKm, 1)} km</span></div>
+      <div class="card tap mt16" data-act="nav" data-to="train"><div class="row between"><div class="eyebrow">Cette semaine ${ic('chev')}</div><span class="mute small">${wkW.length} séance${wkW.length > 1 ? 's' : ''} · ${fmt(wkKm, 1)} km</span></div>
         <div class="row mt16" style="justify-content:space-between">${dots}</div></div>
       <div class="grid2 mt16">
         <button class="card tap t-food" style="text-align:left" data-act="fd-add" data-mode="photo"><span class="ic-bubble">${ic('camera')}</span><h3 class="mt8">Repas</h3><div class="mute small">Photo ou texte</div></button>

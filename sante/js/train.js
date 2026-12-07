@@ -41,6 +41,7 @@
         <button class="btn" data-act="w-start">${ic('plus')} Séance libre</button>
         <button class="btn dark" data-act="pg-new">${ic('edit')} Nouvelle séance</button></div>
       <div class="xs mute mt8">Séance libre : tu ajoutes les exos que tu veux et tes perfs sont notées quand même.</div>
+      ${weekRecap()}
       <div class="row between"><h2>Mon programme</h2><div class="row gap6"><button class="btn sm ghost" data-act="w-order">${reorder ? 'OK' : 'Ordre'}</button><button class="btn sm ghost" data-act="nav" data-to="program">${ic('edit')} Modifier</button></div></div>
       ${days.length ? `<div class="col">${days.map((d, di) => `
         <div class="card tap t-lift" ${reorder ? '' : `data-act="w-start-day" data-id="${d.id}"`}>
@@ -61,6 +62,30 @@
   });
 
   let reorder = false;
+  // ---------- Récap de la semaine ----------
+  function weekRecap() {
+    const wk0 = A.startOfWeek(), today = A.dayKey();
+    const rows = Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(wk0 + i * 864e5 + 12 * 36e5), k = A.dayKey(d), wd = d.getDay(), v = S.program.week[wd];
+      const day = v && v !== 'run' && v !== 'rest' ? S.program.days.find((x) => x.id === v) : null;
+      const ws = S.workouts.filter((w) => A.dayKey(w.start) === k), rs = S.runs.filter((r) => A.dayKey(r.start) === k);
+      const label = day ? day.name : v === 'run' ? 'Course facile' : v === 'rest' ? 'Repos' : '—';
+      const done = ws.length || rs.length;
+      const past = k < today, isToday = k === today;
+      const status = done ? `<span class="score" style="min-width:26px">✓</span>`
+        : v === 'rest' || !v ? '' : past ? '<span class="xs mute">manqué</span>'
+        : isToday && day ? `<span class="btn sm" data-act="w-start-day" data-id="${day.id}">${ic('play')} Go</span>`
+        : isToday && v === 'run' ? `<span class="btn sm" data-act="nav" data-to="run">Noter</span>` : '';
+      const did = done ? [...ws.map((w) => `${w.name} · ${fmt(wVol(w) / 1000, 1)} t`), ...rs.map((r) => `Course ${fmt(r.dist / 1000, 1)} km`)].join(' · ') : '';
+      return `<div class="row ${isToday ? 'wk-today' : ''}" style="padding:9px 0;border-bottom:1px solid var(--line)">
+        <div style="width:44px"><div class="xs mute">${'LMMJVSD'[i]}${['un', 'ar', 'er', 'eu', 'en', 'am', 'im'][i]}</div><b class="tnum">${d.getDate()}</b></div>
+        <div class="grow"><div class="ellipsis" style="font-weight:${isToday ? 700 : 500};${v === 'rest' || !v ? 'color:var(--mute)' : ''}">${esc(label)}</div>${did ? `<div class="xs mute ellipsis">${esc(did)}</div>` : ''}</div>${status}</div>`;
+    }).join('');
+    const planned = Object.values(S.program.week).filter((v) => v && v !== 'rest').length;
+    const doneN = Array.from({ length: 7 }, (_, i) => { const k = A.dayKey(new Date(wk0 + i * 864e5 + 12 * 36e5)); return S.workouts.some((w) => A.dayKey(w.start) === k) || S.runs.some((r) => A.dayKey(r.start) === k); }).filter(Boolean).length;
+    return `<div class="card mt16" id="week"><div class="row between"><div class="eyebrow">Ma semaine</div><span class="small mute">${doneN} / ${planned} faits · <button class="link" data-act="nav" data-to="program">modifier</button></span></div>
+      <div class="mt8">${rows}</div></div>`;
+  }
   function newWorkout(name, items = [], dayId = null) {
     S.active = {
       id: A.uid(), start: Date.now(), name, dayId,
@@ -106,7 +131,8 @@
       ${w.ex.map((e, i) => exCard(e, i)).join('')}
       <button class="btn block dark" data-act="w-add">${ic('plus')} Ajouter un exercice</button>
       <button class="btn block ghost mt8" data-act="nav" data-to="timer">${ic('timer')} Chrono / WOD</button>
-      <button class="btn block danger mt24" data-act="w-cancel">Abandonner la séance</button>`;
+      <button class="btn block mt24" data-act="w-finish" style="height:56px">${ic('check')} Terminer et enregistrer</button>
+      <button class="small link center" style="display:block;margin:22px auto 0;color:var(--mute)" data-act="w-cancel">Abandonner sans enregistrer</button>`;
   }
   function exCard(e, i) {
     const x = A.ex(e.id);
@@ -197,8 +223,11 @@
     'w-cancel': async () => { if (await A.confirmBox('Abandonner cette séance ? Rien ne sera enregistré.', 'Abandonner')) { S.active = null; A.save(); A.restStop(); A.wake(false); A.render(); } },
     'w-finish': async () => {
       const w = S.active;
+      // une série remplie (charge ou reps) compte même si tu n'as pas coché ✓
+      const filled = (s) => s.done || (s.r !== '' && s.r != null && +s.r > 0);
+      w.ex.forEach((e) => e.sets.forEach((s) => { if (!s.done && filled(s)) { s.done = true; if (s.w === '') s.w = 0; } }));
       const n = w.ex.reduce((m, e) => m + e.sets.filter((s) => s.done).length, 0);
-      if (!n) { if (await A.confirmBox('Aucune série validée. Abandonner la séance ?', 'Abandonner')) { S.active = null; A.save(); A.wake(false); A.render(); } return; }
+      if (!n) { A.toast('Remplis au moins une série (charge et reps) pour enregistrer.', 3500); return; }
       if (!(await A.confirmBox('Terminer et enregistrer la séance ?', 'Terminer', false))) return;
       // records
       const prs = [];

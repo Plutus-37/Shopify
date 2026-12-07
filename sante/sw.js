@@ -1,6 +1,6 @@
 /* Hors-ligne : cache des fichiers de l'appli (réseau d'abord, cache en secours) */
-const C = 'forme-v7';
-const FILES = ['./', 'index.html', 'css/app.css?v=7', 'js/figure.js?v=7', 'js/exercises.js?v=7', 'js/seed.js?v=7', 'js/core.js?v=7', 'js/train.js?v=7', 'js/run.js?v=7', 'js/food.js?v=7', 'js/misc.js?v=7', 'js/coach.js?v=7', 'js/theme.js?v=7', 'js/boot.js?v=7', 'img/hero.jpg', 'coach/SKILL.md', 'img/icon-180.png', 'img/icon-192.png', 'manifest.webmanifest'];
+const C = 'forme-v8';
+const FILES = ['./', 'index.html', 'css/app.css?v=8', 'js/figure.js?v=8', 'js/exercises.js?v=8', 'js/seed.js?v=8', 'js/core.js?v=8', 'js/train.js?v=8', 'js/run.js?v=8', 'js/food.js?v=8', 'js/misc.js?v=8', 'js/coach.js?v=8', 'js/theme.js?v=8', 'js/boot.js?v=8', 'img/hero.jpg', 'coach/SKILL.md', 'img/icon-180.png', 'img/icon-192.png', 'manifest.webmanifest'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(C).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
