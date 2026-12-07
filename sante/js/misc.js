@@ -27,7 +27,7 @@
     }).join('');
     return `
       <div class="hero"><img src="img/hero.jpg" alt="">
-        <div class="top"><button class="icon-btn" style="background:rgba(0,0,0,.4)" data-act="nav" data-to="timer">${ic('timer')}</button><button class="icon-btn" style="background:rgba(0,0,0,.4)" data-act="nav" data-to="settings">${ic('gear')}</button></div>
+        <div class="top"><button class="icon-btn" style="background:rgba(0,0,0,.4)" data-act="nav" data-to="timer">${ic('timer')}</button><button class="icon-btn" style="background:rgba(0,0,0,.4)" data-act="nav" data-to="reglages">${ic('gear')}</button></div>
         <div class="in"><div class="eyebrow" style="color:#bbb">${A.dateFR(Date.now())}</div><h1>${hello}${S.settings.name ? ', ' + esc(S.settings.name) : ''}.</h1></div></div>
       ${S.active ? `<div class="card tap mt16" data-act="nav" data-to="train" style="background:#fff;color:#000"><div class="row between"><div><div class="eyebrow" style="color:#555">En cours</div><h3>${esc(S.active.name)}</h3></div>${ic('chev')}</div></div>` : ''}
       ${S.activeRun ? `<div class="card tap mt16" data-act="nav" data-to="run" style="background:#fff;color:#000"><div class="row between"><div><div class="eyebrow" style="color:#555">Course en cours</div><h3>${fmt(S.activeRun.dist / 1000, 2)} km</h3></div>${ic('chev')}</div></div>` : ''}
@@ -46,7 +46,7 @@
         <button class="card tap" style="text-align:left;margin-top:0" data-act="fd-add" data-mode="photo">${ic('camera')}<h3 class="mt8">Repas</h3><div class="mute small">Photo → macros</div></button>
         <button class="card tap" style="text-align:left;margin-top:0" data-act="nav" data-to="timer">${ic('timer')}<h3 class="mt8">Chrono</h3><div class="mute small">Repos · EMOM · Tabata</div></button>
       </div>
-      ${!S.settings.apiKey ? `<div class="card mt16"><div class="row">${ic('sparkle')}<h3>Active l'IA nutrition</h3></div><div class="mute small mt8">Ajoute ta clé API Anthropic dans les réglages pour analyser tes repas en photo.</div><button class="btn sm mt16" data-act="nav" data-to="settings">Réglages</button></div>` : ''}`;
+      ${!S.settings.apiKey ? `<div class="card mt16"><div class="row">${ic('sparkle')}<h3>Active l'IA nutrition</h3></div><div class="mute small mt8">Ajoute ta clé API Anthropic dans les réglages pour analyser tes repas en photo.</div><button class="btn sm mt16" data-act="nav" data-to="reglages">Réglages</button></div>` : ''}`;
   });
 
   // ---------- Stats ----------
@@ -139,15 +139,15 @@
     const t = r.paused ? r.acc : r.acc + (Date.now() - r.t0) / 1000;
     let main = 0, phase = '', sub = '', key = '';
     if (T.mode === 'stopwatch') { main = t; phase = 'Temps'; key = Math.floor(t / 60); if (key !== r.k && key > 0) A.beep(1000, 0.2); }
-    else if (T.mode === 'countdown') { main = T.cap - t; phase = 'Restant'; key = Math.ceil(main); if (key !== r.k && key <= 3 && key >= 1) A.tick(); }
+    else if (T.mode === 'countdown') { main = T.cap - t; phase = 'Restant'; key = Math.ceil(main); if (key !== r.k) A.cue(key, T.cap, false); }
     else if (T.mode === 'emom') {
       const i = Math.floor(t / T.emom); main = T.emom - (t % T.emom); phase = `Tour ${Math.min(i + 1, T.rounds)} / ${T.rounds}`; key = Math.ceil(main) + ':' + i;
-      if (key !== r.k) { const s = Math.ceil(main); if (s <= 3 && s >= 1) A.tick(); if (r.lastI !== i && i > 0 && i < T.rounds) { A.go(); r.lastI = i; } }
+      if (key !== r.k) { const s = Math.ceil(main); A.cue(s, T.emom, false); if (r.lastI !== i && i > 0 && i < T.rounds) { A.go(); r.lastI = i; } }
     } else if (T.mode === 'tabata') {
       const cyc = T.work + T.rest, i = Math.floor(t / cyc), w = t % cyc, inWork = w < T.work;
       main = inWork ? T.work - w : cyc - w; phase = inWork ? 'TRAVAIL' : 'Repos'; sub = `Tour ${Math.min(i + 1, T.rounds)} / ${T.rounds}`;
       const s = Math.ceil(main); key = s + phase + i;
-      if (key !== r.k) { if (s <= 3 && s >= 1) A.tick(); const ph = phase + i; if (r.lastPh !== ph) { if (r.lastPh) inWork ? A.go() : A.beep(600, 0.4); r.lastPh = ph; } }
+      if (key !== r.k) { A.cue(s, inWork ? T.work : T.rest, false); const ph = phase + i; if (r.lastPh !== ph) { if (r.lastPh) inWork ? A.go() : A.beep(600, 0.4); r.lastPh = ph; } }
       document.body.style.background = inWork ? '#000' : '#0e0e0e';
     }
     r.k = key;
@@ -177,7 +177,7 @@
   });
 
   // ---------- Réglages ----------
-  A.route('settings', () => {
+  A.route('reglages', () => {
     const st = S.settings, G = st.goals;
     const used = (new Blob([localStorage.getItem('forme.v1') || '']).size / 1024 / 1024);
     return `
@@ -202,7 +202,7 @@
       <div class="card">
         <label class="f" style="margin-top:0">Repos par défaut</label><select data-ch="st-num" data-k="rest">${[45, 60, 75, 90, 120, 150, 180, 240].map((s) => `<option value="${s}" ${st.rest === s ? 'selected' : ''}>${A.dur(s)}</option>`).join('')}</select>
         <label class="f">Comportement avec ta musique</label><select data-ch="st" data-k="audio">
-          ${[['transient', 'Baisser la musique pendant le bip (recommandé)'], ['ambient', 'Mixer sans baisser (muet si iPhone en silencieux)'], ['playback', 'Prioritaire (coupe la musique)']].map(([v, l]) => `<option value="${v}" ${st.audio === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+          ${[['ambient', 'Par-dessus la musique, sans la couper (recommandé)'], ['transient', 'Baisser la musique pendant le bip'], ['playback', 'Toujours audible, même en silencieux (coupe la musique)']].map(([v, l]) => `<option value="${v}" ${st.audio === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
         <label class="f">Volume des bips</label><input type="range" min="0.1" max="1" step="0.05" value="${st.volume}" data-ch="st-num" data-k="volume" style="padding:0;background:none;border:0">
         <div class="row between mt16"><div><b>Annonces vocales</b><div class="xs mute">Km en course, 3-2-1</div></div><label class="sw"><input type="checkbox" ${st.voice ? 'checked' : ''} data-ch="st-bool" data-k="voice"><span></span></label></div>
         <div class="row between mt16"><div class="grow"><b>Bip écran verrouillé</b> <span class="tag">expérimental</span><div class="xs mute">Joue un fichier audio pendant le repos pour biper même téléphone verrouillé. Peut interrompre ta musique selon iOS.</div></div><label class="sw"><input type="checkbox" ${st.lockBeep ? 'checked' : ''} data-ch="st-bool" data-k="lockBeep"><span></span></label></div>
@@ -219,7 +219,7 @@
     'st-num': (el) => { S.settings[el.dataset.k] = +el.value; A.save(); if (el.dataset.k === 'volume') { A.unlockAudio(); A.beep(1000, 0.12); } },
     'st-bool': (el) => { S.settings[el.dataset.k] = el.checked; A.save(); },
     'st-goal': (el) => { S.settings.goals[el.dataset.k] = +el.value || 0; A.save(); },
-    'st-sound': async () => { A.unlockAudio(); for (let i = 3; i > 0; i--) { A.tick(); await new Promise((r) => setTimeout(r, 1000)); } A.go(); A.speak('Ça marche'); },
+    'st-sound': async () => { A.unlockAudio(); for (let i = 3; i > 0; i--) { A.tick(); await new Promise((r) => setTimeout(r, 1000)); } A.go(); },
     'st-test': async (el) => {
       el.disabled = true; el.textContent = 'Test…';
       try {

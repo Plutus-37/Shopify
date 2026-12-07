@@ -6,7 +6,7 @@
     program: { days: [] }, custom: [],
     settings: {
       apiKey: '', model: 'claude-opus-5-5', rest: 90, goals: { kcal: 2500, p: 160, c: 280, f: 75 },
-      audio: 'transient', lockBeep: false, voice: true, volume: 0.9, name: '',
+      audio: 'ambient', lockBeep: false, voice: true, volume: 0.9, name: '',
     },
   };
   let S;
@@ -110,7 +110,7 @@
   // ---------- Audio ----------
   let AC = null, master = null;
   function setSession(type) {
-    try { if (navigator.audioSession) navigator.audioSession.type = type || S.settings.audio || 'transient'; } catch (e) {}
+    try { if (navigator.audioSession) navigator.audioSession.type = type || S.settings.audio || 'ambient'; } catch (e) {}
   }
   function unlockAudio() {
     setSession();
@@ -125,9 +125,15 @@
     const b = AC.createBuffer(1, 1, 22050); const s = AC.createBufferSource(); s.buffer = b; s.connect(master); s.start(0);
   }
   ['touchend', 'click'].forEach((ev) => document.addEventListener(ev, unlockAudio, { passive: true }));
+  // Après les bips, on relâche la sortie audio pour que la musique reste intacte
+  let suspT = null;
   function beep(freq = 880, len = 0.15, when = 0, vol = 1) {
     if (!AC) unlockAudio();
     if (!AC) return;
+    setSession();
+    if (AC.state === 'suspended') AC.resume();
+    clearTimeout(suspT);
+    suspT = setTimeout(() => { try { AC.suspend(); } catch (e) {} }, (when + len) * 1000 + 1500);
     const t = AC.currentTime + when;
     const o = AC.createOscillator(), g = AC.createGain();
     o.type = 'sine'; o.frequency.value = freq;
@@ -138,6 +144,17 @@
   }
   const tick = () => beep(1000, 0.12);
   const go = () => { beep(1400, 0.45); beep(1400 * 1.5, 0.45, 0, 0.35); };
+  const half = () => beep(660, 0.18, 0, 0.7);
+  const ten = () => { beep(880, 0.1, 0, 0.8); beep(880, 0.1, 0.16, 0.8); };
+  // Signaux d'un compte à rebours : moitié, 10 s, 3-2-1, 0
+  function cue(s, total, zero = true) {
+    if (s === 0) { if (zero) go(); return; }
+    if (s >= 1 && s <= 3) return tick();
+    if (s === 10 && total > 15) return ten();
+    const h = Math.round(total / 2);
+    if (s === h && total >= 24 && h !== 10) return half();
+  }
+  const cueTimes = (total) => { const o = []; const h = Math.round(total / 2); if (total >= 24 && h !== 10) o.push([total - h, 0.18, 660]); if (total > 15) o.push([total - 10, 0.1, 880], [total - 9.84, 0.1, 880]); [3, 2, 1].forEach((k) => total > k && o.push([total - k, 0.12, 1000])); o.push([total, 0.5, 1400]); return o; };
   const doneSound = () => { beep(880, 0.15); beep(1175, 0.15, 0.17); beep(1568, 0.35, 0.34); };
   function speak(text) {
     if (!S.settings.voice || !window.speechSynthesis) return;
@@ -157,7 +174,7 @@
     v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
     v.setUint32(24, sr, true); v.setUint32(28, sr, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
     w(36, 'data'); v.setUint32(40, n, true);
-    const bips = [[seconds - 3, 0.12, 1000], [seconds - 2, 0.12, 1000], [seconds - 1, 0.12, 1000], [seconds, 0.5, 1400]];
+    const bips = cueTimes(seconds);
     for (let i = 0; i < n; i++) {
       const t = i / sr; let s = 0;
       for (const [st, l, f] of bips) if (t >= st && t < st + l) s = Math.sin(2 * Math.PI * f * t) * 0.8 * Math.min(1, (st + l - t) * 20);
@@ -216,9 +233,7 @@
     $('#rb-p').style.width = `${Math.max(0, Math.min(100, (1 - left / R.total) * 100))}%`;
     if (s !== R.last) {
       R.last = s;
-      if (!lockAudio || document.hidden === false) {
-        if (!lockAudio) { if (s <= 3 && s >= 1) tick(); if (s === 0) go(); }
-      }
+      if (!lockAudio && s >= 0) cue(s, R.total);
     }
     if (left <= -0.6) { restStop(); toast('Repos terminé — c\'est reparti'); }
   }
@@ -243,7 +258,7 @@
     v.innerHTML = fn(...current.args) || '';
     if (!keepScroll) { v.classList.remove('view-enter'); void v.offsetWidth; v.classList.add('view-enter'); window.scrollTo(0, 0); }
     else window.scrollTo(0, y);
-    const tab = { home: 'home', train: 'train', workout: 'train', ex: 'train', lib: 'train', program: 'train', session: 'train', run: 'run', runs: 'run', rundetail: 'run', food: 'food', stats: 'stats', settings: 'home', timer: 'home' }[current.name] || 'home';
+    const tab = { home: 'home', train: 'train', workout: 'train', ex: 'train', lib: 'train', program: 'train', session: 'train', run: 'run', runs: 'run', rundetail: 'run', food: 'food', stats: 'stats', reglages: 'home', timer: 'home' }[current.name] || 'home';
     $$('#tabs a').forEach((a) => a.classList.toggle('on', a.dataset.tab === tab));
     const after = routes[current.name + ':after']; if (after) after(...current.args);
   }
@@ -303,7 +318,7 @@
 
   window.App = {
     S, save, uid, esc, $, $$, fmt, dur, pad, dayKey, dateFR, timeFR, e1rm, startOfWeek, ic, toast, sheet, closeSheet, confirmBox,
-    beep, tick, go, doneSound, speak, unlockAudio, setSession, wake, restStart, restStop, restAdd, R,
+    beep, tick, go, cue, doneSound, speak, unlockAudio, setSession, wake, restStart, restStop, restAdd, R,
     route, act, render, nav, lineChart, ex, allEx, fig, get current() { return current; },
   };
 })();

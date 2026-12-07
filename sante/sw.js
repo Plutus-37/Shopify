@@ -1,6 +1,6 @@
 /* Hors-ligne : cache des fichiers de l'appli (réseau d'abord, cache en secours) */
-const C = 'forme-v1';
-const FILES = ['./', 'index.html', 'css/app.css?v=1', 'js/figure.js?v=1', 'js/exercises.js?v=1', 'js/core.js?v=1', 'js/train.js?v=1', 'js/run.js?v=1', 'js/food.js?v=1', 'js/misc.js?v=1', 'img/hero.jpg', 'img/icon-180.png', 'img/icon-192.png', 'manifest.webmanifest'];
+const C = 'forme-v2';
+const FILES = ['./', 'index.html', 'css/app.css?v=2', 'js/figure.js?v=2', 'js/exercises.js?v=2', 'js/core.js?v=2', 'js/train.js?v=2', 'js/run.js?v=2', 'js/food.js?v=2', 'js/misc.js?v=2', 'img/hero.jpg', 'img/icon-180.png', 'img/icon-192.png', 'manifest.webmanifest'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(C).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
