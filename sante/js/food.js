@@ -102,7 +102,9 @@ ${cat}`;
 
   // ---------- Journal ----------
   let day = A.dayKey();
-  const MEALS = [['bk', 'Petit-déjeuner'], ['lu', 'Déjeuner'], ['sn', 'Collation'], ['di', 'Dîner']];
+  const MEALS = [['bk', 'Petit-déjeuner'], ['lu', 'Déjeuner'], ['di', 'Dîner'], ['sn', 'Collation']];
+  const MEAL_T = { bk: 't-coach', lu: 't-lift', di: 't-sleep', sn: 't-food' };
+  const MEAL_PCT = { bk: 0.25, lu: 0.35, di: 0.3, sn: 0.1 };
   const guessMeal = () => { const h = new Date().getHours(); return h < 11 ? 'bk' : h < 15 ? 'lu' : h < 18 ? 'sn' : 'di'; };
   const sum = (items) => items.reduce((m, i) => ({ kcal: m.kcal + (+i.kcal || 0), p: m.p + (+i.protein || 0), c: m.c + (+i.carbs || 0), f: m.f + (+i.fat || 0) }), { kcal: 0, p: 0, c: 0, f: 0 });
   const dayMeals = (k) => S.meals.filter((m) => A.dayKey(m.ts) === k);
@@ -111,14 +113,14 @@ ${cat}`;
 
   function ring(v, goal) {
     const r = 64, C = 2 * Math.PI * r, f = Math.min(1, v / (goal || 1));
-    return `<div class="ring"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="${r}" stroke="#1d1d1d" stroke-width="10" fill="none"/>
-      <circle cx="75" cy="75" r="${r}" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - f)}" style="transition:stroke-dashoffset .6s"/></svg>
+    return `<div class="ring"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="${r}" style="stroke:var(--line)" stroke-width="10" fill="none"/>
+      <circle cx="75" cy="75" r="${r}" style="stroke:var(--ring);transition:stroke-dashoffset .6s" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - f)}"/></svg>
       <div class="c"><b>${fmt(Math.max(0, goal - v))}</b><span class="mute xs">${v > goal ? 'kcal en trop' : 'kcal restantes'}</span></div></div>`;
   }
   A.ring = ring;
-  function macroBar(label, v, g) {
+  function macroBar(label, v, g, k = '') {
     return `<div><div class="row between small"><span>${label}</span><span class="tnum"><b>${fmt(v)}</b><span class="mute"> / ${fmt(g)} g</span></span></div>
-      <div class="bar mt8"><i style="width:${Math.min(100, (v / (g || 1)) * 100)}%"></i></div></div>`;
+      <div class="bar mt8 ${k}"><i style="width:${Math.min(100, (v / (g || 1)) * 100)}%"></i></div></div>`;
   }
 
   A.route('food', () => {
@@ -130,22 +132,20 @@ ${cat}`;
         <div class="row gap6"><button class="icon-btn" data-act="fd-day" data-d="-1">${ic('back')}</button><button class="icon-btn" data-act="fd-day" data-d="1" ${isToday ? 'disabled style="opacity:.3"' : ''}>${ic('chev')}</button></div></div>
       <div class="card mt16"><div class="row" style="gap:18px">${ring(t.kcal, G.kcal)}
         <div class="grow col" style="gap:12px">
-          <div class="small mute"><b style="color:#fff;font-size:18px" class="tnum">${fmt(t.kcal)}</b> / ${fmt(G.kcal)} kcal</div>
-          ${macroBar('Protéines', t.p, G.p)}${macroBar('Glucides', t.c, G.c)}${macroBar('Lipides', t.f, G.f)}</div></div></div>
-      <div class="grid2 mt16">
-        <button class="btn" data-act="fd-add" data-mode="photo">${ic('camera')} Photo</button>
-        <button class="btn dark" data-act="fd-add" data-mode="text">${ic('edit')} Décrire</button>
-      </div>
+          <div class="small mute"><b style="color:var(--fg);font-size:18px" class="tnum">${fmt(t.kcal)}</b> / ${fmt(G.kcal)} kcal</div>
+          ${macroBar('Protéines', t.p, G.p, 'p')}${macroBar('Glucides', t.c, G.c, 'c')}${macroBar('Lipides', t.f, G.f, 'f')}</div></div></div>
       ${MEALS.map(([k, l]) => {
-        const list = ms.filter((m) => m.meal === k); if (!list.length) return '';
+        const list = ms.filter((m) => m.meal === k);
         const st = list.reduce((a, m) => a + sum(m.items).kcal, 0);
-        return `<div class="row between"><h2>${l}</h2><span class="mute tnum">${fmt(st)} kcal</span></div><div class="list">${list.map((m) => {
-          const s = sum(m.items);
-          return `<div class="li" data-act="fd-open" data-id="${m.id}"><div class="thumb">${m.thumb ? `<img src="${m.thumb}">` : ic('food')}</div>
-          <div class="grow"><h3 class="ellipsis">${esc(m.name)}</h3><div class="mute small tnum">${fmt(s.kcal)} kcal · P ${fmt(s.p)} · G ${fmt(s.c)} · L ${fmt(s.f)}</div></div>${m.eval ? `<span class="score ${m.eval.score < 5 ? 'lo' : ''}">${m.eval.score}</span>` : ''}</div>`;
-        }).join('')}</div>`;
+        return `<div class="card mt16 ${MEAL_T[k]}">
+          <div class="row between"><div><h3>${l}</h3><div class="xs mute mt8 tnum">${list.length ? `${fmt(st)} kcal` : `Repère ≈ ${fmt(Math.round(G.kcal * MEAL_PCT[k] / 50) * 50)} kcal`}</div></div>
+            <div class="row gap6"><button class="icon-btn" data-act="fd-add" data-mode="photo" data-meal="${k}">${ic('camera')}</button><button class="icon-btn" data-act="fd-add" data-mode="text" data-meal="${k}">${ic('plus')}</button></div></div>
+          ${list.map((m) => {
+            const s = sum(m.items);
+            return `<div class="row mt16" data-act="fd-open" data-id="${m.id}"><div class="thumb" style="width:46px;height:46px">${m.thumb ? `<img src="${m.thumb}">` : ic('food')}</div>
+            <div class="grow"><b class="ellipsis" style="display:block">${esc(m.name)}</b><div class="mute small tnum">${fmt(s.kcal)} kcal · P ${fmt(s.p)} · G ${fmt(s.c)} · L ${fmt(s.f)}</div></div>${m.eval ? `<span class="score ${m.eval.score < 5 ? 'lo' : ''}">${m.eval.score}</span>` : ''}</div>`;
+          }).join('')}</div>`;
       }).join('')}
-      ${ms.length ? '' : '<div class="card empty mt16">Rien de noté ce jour-là.<br><span class="small">Prends une photo de ton assiette ou décris ce que tu as mangé.</span></div>'}
       ${recentHtml()}`;
   });
   function recentHtml() {
@@ -179,7 +179,7 @@ ${cat}`;
     return `${E ? `<div class="card mt16 ${E.score < 5 ? 'lo' : ''}" style="padding:12px 14px"><div class="row between"><b>${esc(E.verdict)}</b><span class="score ${E.score < 5 ? 'lo' : ''}">${E.score}/10</span></div>
       <div class="small mt8"><span class="mute">Bien :</span> ${esc(E.good)}</div><div class="small mt8"><span class="mute">À ajuster :</span> ${esc(E.improve)}</div></div>` : ''}
       <div class="card mt16" style="padding:12px 14px">
-      ${D.conf ? `<div class="row between small"><span class="mute">Fiabilité : <b style="color:#fff">${esc(D.conf)}</b></span></div>` : ''}
+      ${D.conf ? `<div class="row between small"><span class="mute">Fiabilité : <b style="color:var(--fg)">${esc(D.conf)}</b></span></div>` : ''}
       ${D.notes ? `<div class="small mute mt8">${esc(D.notes)}</div>` : ''}
       <div class="mt8">${D.items.map((it, i) => `<div class="food-item">
         <div><input value="${esc(it.name)}" data-in="fd-iname" data-i="${i}" style="text-align:left;font-weight:600;padding:6px 8px">
@@ -199,7 +199,7 @@ ${cat}`;
   A.act({
     'fd-day': (el) => { const d = new Date(day + 'T12:00'); d.setDate(d.getDate() + +el.dataset.d); const k = A.dayKey(d); if (k <= A.dayKey()) { day = k; A.render(true); } },
     'fd-add': (el) => {
-      D = { items: [], meal: guessMeal(), text: '', name: '', photo: null, img: null, ts: day === A.dayKey() ? Date.now() : new Date(day + 'T12:30').getTime() };
+      D = { items: [], meal: el.dataset.meal || guessMeal(), text: '', name: '', photo: null, img: null, ts: day === A.dayKey() ? Date.now() : new Date(day + 'T12:30').getTime() };
       draftSheet();
       if (el.dataset.mode === 'photo') setTimeout(() => $('#fd-file').click(), 50);
       else setTimeout(() => $('#fd-text').focus(), 300);

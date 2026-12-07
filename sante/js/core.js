@@ -6,7 +6,7 @@
     program: { days: [], week: {}, run: null, rules: [] }, custom: [], sleep: [], profile: {}, coach: null, seeded: 0,
     settings: {
       apiKey: '', model: 'claude-opus-5-5', rest: 90, goals: { kcal: 2840, p: 140, c: 390, f: 80 },
-      audio: 'ambient', lockBeep: false, voice: true, volume: 0.9, name: '',
+      theme: 'dark', audio: 'ambient', lockBeep: false, voice: true, volume: 0.9, name: '',
     },
   };
   let S;
@@ -32,6 +32,11 @@
     }
     S.seeded = 1;
   }
+  function applyTheme(t = S.settings.theme || 'dark') {
+    document.documentElement.dataset.theme = t;
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'cosy' ? '#F7F0E6' : '#000000';
+  }
+  applyTheme();
 
   let saveT = null;
   function save(now) {
@@ -339,19 +344,19 @@
     const x0 = Math.min(...xs), x1 = Math.max(...xs) || 1;
     const X = (x) => pl + (x1 === x0 ? (W - pl - pr) / 2 : ((x - x0) / (x1 - x0)) * (W - pl - pr));
     const Y = (y) => pt + (1 - (y - y0) / (y1 - y0)) * (H - pt - pb);
-    const grid = [0, 0.5, 1].map((f) => { const v = y0 + (y1 - y0) * f; return `<line x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1d1d1d"/><text x="${pl - 6}" y="${Y(v) + 3}" text-anchor="end">${fmt(v, v < 10 ? 1 : 0)}</text>`; }).join('');
+    const grid = [0, 0.5, 1].map((f) => { const v = y0 + (y1 - y0) * f; return `<line x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line)"/><text x="${pl - 6}" y="${Y(v) + 3}" text-anchor="end">${fmt(v, v < 10 ? 1 : 0)}</text>`; }).join('');
     if (opts.bars) {
       const bw = Math.max(4, ((W - pl - pr) / pts.length) * 0.6);
       const bx = (i) => pl + ((i + 0.5) * (W - pl - pr)) / pts.length;
-      const bars = pts.map((p, i) => `<rect x="${bx(i) - bw / 2}" y="${Y(p[1])}" width="${bw}" height="${Math.max(0, Y(y0) - Y(p[1]))}" rx="3" fill="${i === pts.length - 1 ? '#fff' : '#5a5a5a'}"/>`).join('');
+      const bars = pts.map((p, i) => `<rect x="${bx(i) - bw / 2}" y="${Y(p[1])}" width="${bw}" height="${Math.max(0, Y(y0) - Y(p[1]))}" rx="3" style="fill:${i === pts.length - 1 ? 'var(--accent)' : 'var(--mute2)'}"/>`).join('');
       const labels = pts.map((p, i) => (opts.labels && (pts.length < 10 || i % 2 === pts.length % 2 - 1 || i === pts.length - 1) ? `<text x="${bx(i)}" y="${H - 6}" text-anchor="middle">${opts.labels(p[0])}</text>` : '')).join('');
       return `<svg class="chart" viewBox="0 0 ${W} ${H}">${grid}${bars}${labels}</svg>`;
     }
     const d = pts.map((p, i) => `${i ? 'L' : 'M'}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join(' ');
     const area = `${d} L${X(xs[xs.length - 1])} ${Y(y0)} L${X(xs[0])} ${Y(y0)} Z`;
-    const dots = pts.map((p, i) => `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${i === pts.length - 1 ? 4 : 2.4}" fill="${i === pts.length - 1 ? '#fff' : '#000'}" stroke="#fff" stroke-width="1.5"/>`).join('');
+    const dots = pts.map((p, i) => `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${i === pts.length - 1 ? 4 : 2.4}" style="fill:${i === pts.length - 1 ? 'var(--accent)' : 'var(--bg)'};stroke:var(--accent)" stroke-width="1.5"/>`).join('');
     const lab = opts.labels && xs.length > 1 ? `<text x="${X(xs[0])}" y="${H - 6}" text-anchor="start">${opts.labels(xs[0])}</text><text x="${X(xs[xs.length - 1])}" y="${H - 6}" text-anchor="end">${opts.labels(xs[xs.length - 1])}</text>` : '';
-    return `<svg class="chart" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>${grid}<path d="${area}" fill="url(#ga)"/><path d="${d}" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>${dots}${lab}</svg>`;
+    return `<svg class="chart" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.2"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></linearGradient></defs>${grid}<path d="${area}" fill="url(#ga)"/><path d="${d}" fill="none" style="stroke:var(--accent)" stroke-width="2" stroke-linejoin="round"/>${dots}${lab}</svg>`;
   }
 
   // ---------- Exercices (base + perso) ----------
@@ -364,6 +369,6 @@
   window.App = {
     S, save, uid, esc, $, $$, fmt, dur, pad, dayKey, dateFR, timeFR, e1rm, startOfWeek, ic, toast, sheet, closeSheet, confirmBox,
     beep, tick, go, cue, doneSound, speak, unlockAudio, setSession, wake, restStart, restStop, restAdd, R,
-    route, act, render, nav, lineChart, pickTime, wheelLabel, ex, allEx, fig, get current() { return current; },
+    route, act, render, nav, lineChart, applyTheme, pickTime, wheelLabel, ex, allEx, fig, get current() { return current; },
   };
 })();

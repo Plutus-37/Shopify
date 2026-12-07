@@ -31,36 +31,37 @@
       const s = wk0 + i * 864e5, e = s + 864e5;
       const on = S.workouts.some((w) => w.start >= s && w.start < e) || S.runs.some((r) => r.start >= s && r.start < e);
       const today = Date.now() >= s && Date.now() < e;
-      return `<div class="center"><div class="xs mute">${'LMMJVSD'[i]}</div><div style="width:30px;height:30px;border-radius:50%;margin:6px auto 0;border:1.5px solid ${today ? '#fff' : '#2a2a2a'};background:${on ? '#fff' : 'transparent'}"></div></div>`;
+      return `<div class="center"><div class="xs mute">${'LMMJVSD'[i]}</div><div style="width:30px;height:30px;border-radius:50%;margin:6px auto 0;border:1.5px solid ${today ? 'var(--accent)' : 'var(--line2)'};background:${on ? 'var(--accent)' : 'transparent'}"></div></div>`;
     }).join('');
     const pp = S.profile.photo;
     let planCard = '';
-    if (S.active) planCard = `<div class="card tap mt16" data-act="nav" data-to="train" style="background:#fff;color:#000"><div class="row between"><div><div class="eyebrow" style="color:#555">En cours</div><h3>${esc(S.active.name)}</h3></div>${ic('chev')}</div></div>`;
-    else if (plan && plan.type === 'lift') planCard = `<div class="card tap mt16" data-act="w-start-day" data-id="${plan.day.id}"><div class="eyebrow">Aujourd'hui${doneToday ? ' · fait ✓' : ''}</div>
+    if (S.active) planCard = `<div class="card tap mt16 hl" data-act="nav" data-to="train"><div class="row between"><div><div class="eyebrow">En cours</div><h3>${esc(S.active.name)}</h3></div>${ic('chev')}</div></div>`;
+    else if (plan && plan.type === 'lift') planCard = `<div class="card tap mt16 t-lift" data-act="w-start-day" data-id="${plan.day.id}"><div class="row between"><div class="eyebrow">Aujourd'hui${doneToday ? ' · fait ✓' : ''}</div><button class="small link" data-act="w-other">Autre séance</button></div>
       <div class="row between mt8"><div class="grow"><h3 style="font-size:20px">${esc(plan.day.name.replace(/^\w+ — /, ''))}</h3><div class="mute small mt8">${plan.day.items.length} exercices · ${plan.day.items.slice(0, 3).map((i) => esc(A.ex(i.ex).n)).join(', ')}…</div></div>
       <span class="btn sm">${ic('play')} Go</span></div></div>`;
-    else if (plan && plan.type === 'run') planCard = `<div class="card mt16"><div class="eyebrow">Aujourd'hui${doneToday ? ' · fait ✓' : ''}</div><h3 class="mt8" style="font-size:20px">${esc(S.program.run?.name || 'Course facile')}</h3>
-      <div class="mute small mt8">${esc(S.program.run?.note || '')}</div><button class="btn sm mt16" data-act="nav" data-to="run">Noter ma course</button></div>`;
-    else if (plan && plan.type === 'rest') planCard = `<div class="card mt16"><div class="eyebrow">Aujourd'hui</div><h3 class="mt8" style="font-size:20px">Repos</h3><div class="mute small mt8">Marche tranquille facultative. Demain : ${esc(nextLabel())}.</div></div>`;
+    else if (plan && plan.type === 'run') planCard = `<div class="card mt16 t-run"><div class="eyebrow">Aujourd'hui${doneToday ? ' · fait ✓' : ''}</div><h3 class="mt8" style="font-size:20px">${esc(S.program.run?.name || 'Course facile')}</h3>
+      <div class="mute small mt8">${esc(S.program.run?.note || '')}</div><div class="row mt16"><button class="btn sm" data-act="nav" data-to="run">Noter ma course</button><button class="btn sm ghost" data-act="w-other">Plutôt muscu</button></div></div>`;
+    else if (plan && plan.type === 'rest') planCard = `<div class="card mt16 t-sleep"><div class="row between"><div class="eyebrow">Aujourd'hui</div><button class="small link" data-act="w-other">Séance quand même</button></div><h3 class="mt8" style="font-size:20px">Repos</h3><div class="mute small mt8">Marche tranquille facultative. Demain : ${esc(nextLabel())}.</div></div>`;
+    else planCard = `<div class="card mt16 t-lift"><div class="eyebrow">Aujourd'hui</div><button class="btn sm mt16" data-act="w-other">Choisir une séance</button></div>`;
     return `
-      <div class="hero"><img src="img/hero.jpg" alt="">
+      <div class="hero"><img src="img/${S.settings.theme === 'cosy' ? 'hero-cosy.jpg' : 'hero.jpg'}" alt="">
         <div class="top"><button class="icon-btn" style="background:rgba(0,0,0,.4);padding:0;overflow:hidden" data-act="nav" data-to="reglages">${pp ? `<img src="${pp}" class="avatar" style="border:0">` : ic('gear')}</button></div>
         <div class="in"><div class="eyebrow" style="color:#bbb">${A.dateFR(Date.now())}</div><h1>${hello}${S.settings.name ? ', ' + esc(S.settings.name) : ''}.</h1></div></div>
       ${planCard}
-      ${!sl ? `<div class="card mt8"><div class="eyebrow">Ta nuit</div><div class="small mute mt8">Combien d'heures tu as dormi ?</div>
+      ${!sl ? `<div class="card mt16 t-sleep"><div class="eyebrow">Ta nuit</div><div class="small mute mt8">Combien d'heures tu as dormi ?</div>
         <div class="chips mt8" style="margin-bottom:-6px">${[5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5].map((x) => `<button class="chip" data-act="sl-set" data-h="${x}">${String(x).replace('.5', 'h30').replace(/^(\d+)$/, '$1h')}</button>`).join('')}</div></div>`
-        : `<div class="card mt8 row between"><div><div class="eyebrow">Ta nuit</div><b class="tnum" style="font-size:20px">${String(sl.h).replace('.5', 'h30').replace(/^(\d+)$/, '$1h')}</b></div><button class="btn sm ghost" data-act="sl-del">Modifier</button></div>`}
-      <div class="card tap mt8" data-act="nav" data-to="food"><div class="row" style="gap:16px">
+        : `<div class="card mt16 row between t-sleep"><div><div class="eyebrow">Ta nuit</div><b class="tnum" style="font-size:20px">${String(sl.h).replace('.5', 'h30').replace(/^(\d+)$/, '$1h')}</b></div><button class="btn sm ghost" data-act="sl-del">Modifier</button></div>`}
+      <div class="card tap mt16 t-food" data-act="nav" data-to="food"><div class="row" style="gap:16px">
         <div style="width:86px;height:86px;flex:none">${A.ring(t.kcal, G.kcal).replace('class="ring"', 'class="ring" style="width:86px;height:86px"').replace('<b>', '<b style="font-size:18px">')}</div>
         <div class="grow"><div class="eyebrow">Nutrition du jour</div><div class="mt8 tnum"><b style="font-size:22px">${fmt(t.kcal)}</b><span class="mute"> / ${fmt(G.kcal)} kcal</span></div>
         <div class="mute small tnum">P ${fmt(t.p)} / ${G.p} g · G ${fmt(t.c)} · L ${fmt(t.f)}</div></div></div></div>
-      <div class="card mt8"><div class="row between"><div class="eyebrow">Cette semaine</div><span class="mute small">${wkW.length} séance${wkW.length > 1 ? 's' : ''} · ${fmt(wkKm, 1)} km</span></div>
+      <div class="card mt16"><div class="row between"><div class="eyebrow">Cette semaine</div><span class="mute small">${wkW.length} séance${wkW.length > 1 ? 's' : ''} · ${fmt(wkKm, 1)} km</span></div>
         <div class="row mt16" style="justify-content:space-between">${dots}</div></div>
-      <div class="grid2 mt8">
-        <button class="card tap" style="text-align:left" data-act="fd-add" data-mode="photo">${ic('camera')}<h3 class="mt8">Repas</h3><div class="mute small">Photo ou texte</div></button>
-        <button class="card tap" style="text-align:left;margin-top:0" data-act="nav" data-to="run">${ic('run')}<h3 class="mt8">Course</h3><div class="mute small">Noter une sortie</div></button>
+      <div class="grid2 mt16">
+        <button class="card tap t-food" style="text-align:left" data-act="fd-add" data-mode="photo"><span class="ic-bubble">${ic('camera')}</span><h3 class="mt8">Repas</h3><div class="mute small">Photo ou texte</div></button>
+        <button class="card tap t-run" style="text-align:left;margin-top:0" data-act="nav" data-to="run"><span class="ic-bubble">${ic('run')}</span><h3 class="mt8">Course</h3><div class="mute small">Noter une sortie</div></button>
       </div>
-      ${S.coach ? `<div class="card tap mt8" data-act="nav" data-to="stats"><div class="row between"><div class="grow"><div class="eyebrow">Dernier bilan · ${A.dateFR(S.coach.ts, { day: 'numeric', month: 'short' })}</div><h3 class="mt8">${esc(S.coach.r.headline)}</h3></div><span class="score">${S.coach.r.score}/10</span></div></div>` : ''}`;
+      ${S.coach ? `<div class="card tap mt16 t-coach" data-act="nav" data-to="stats"><div class="row between"><div class="grow"><div class="eyebrow">Dernier bilan · ${A.dateFR(S.coach.ts, { day: 'numeric', month: 'short' })}</div><h3 class="mt8">${esc(S.coach.r.headline)}</h3></div><span class="score">${S.coach.r.score}/10</span></div></div>` : ''}`;
   });
   function nextLabel() { const p = todayPlan(1); return !p ? 'libre' : p.type === 'run' ? 'course facile' : p.type === 'rest' ? 'repos' : p.day.name.replace(/^\w+ — /, ''); }
   A.act({
@@ -136,7 +137,7 @@ Règles :
         <div class="card stat" style="margin-top:0"><div class="v">${avgS ? fmt(avgS, 1) : '–'}</div><div class="l">h de sommeil moy.</div></div>
         <div class="card stat" style="margin-top:0"><div class="v">${avgK ? fmt(avgK) : '–'}</div><div class="l">kcal/j moy.</div></div>
       </div>
-      <div class="card mt16 coach">
+      <div class="card mt16 coach t-coach">
         <div class="row between"><div><div class="eyebrow">Le point coach</div>${C ? `<div class="xs mute mt8">${A.dateFR(C.ts, { weekday: 'long', day: 'numeric', month: 'short' })}</div>` : ''}</div>${C ? `<span class="score">${C.r.score}/10</span>` : ''}</div>
         ${C ? `<h3 class="mt16" style="font-size:19px">${esc(C.r.headline)}</h3>
           <div class="mt16"><b>Ce qui va</b>${list(C.r.good)}</div>
@@ -195,18 +196,17 @@ Règles :
       </div>
       <div id="tm-laps" class="mt16"></div>${back}`;
     return `
-      <h1>Chrono</h1>
-      <div class="chips mt16">${MODES.map(([k, l]) => `<button class="chip ${T.mode === k ? 'on' : ''}" data-act="tm-mode" data-k="${k}">${l}</button>`).join('')}</div>
-      <div class="mt8">
+      <div class="tm-wrap"><h1>Chrono</h1>
+      <div class="chips tm mt16">${MODES.map(([k, l]) => `<button class="chip ${T.mode === k ? 'on' : ''}" data-act="tm-mode" data-k="${k}">${l}</button>`).join('')}</div>
+      <div class="mt16">
         ${T.mode === 'countdown' ? `${field('cap', 'Durée')}
-          <div class="chips mt8">${[30, 45, 60, 75, 90, 120, 150, 180, 240, 300].map((s) => `<button class="chip ${T.cap === s ? 'on' : ''}" data-act="tm-q" data-s="${s}">${A.dur(s)}</button>`).join('')}</div>` : ''}
+          <div class="chips tm mt16">${[30, 45, 60, 75, 90, 120, 150, 180, 240, 300].map((s) => `<button class="chip ${T.cap === s ? 'on' : ''}" data-act="tm-q" data-s="${s}">${A.dur(s)}</button>`).join('')}</div>` : ''}
         ${T.mode === 'stopwatch' ? '<div class="card mute">Chrono qui monte, avec tours. Petit bip à chaque minute.</div>' : ''}
         ${T.mode === 'emom' ? `<div class="grid2">${field('emom', 'Chaque')}${field('rounds', 'Tours', true)}</div><div class="xs mute mt8">Bip au début de chaque intervalle.</div>` : ''}
         ${T.mode === 'tabata' ? `<div class="grid3">${field('work', 'Travail')}${field('rest', 'Repos')}${field('rounds', 'Tours', true)}</div><div class="xs mute mt8">Total ${A.dur((T.work + T.rest) * T.rounds)}</div>` : ''}
       </div>
-      <button class="gobtn" data-act="tm-go">GO</button>
-      <div class="small mute center">« Prêt, 3, 2, 1 » à voix haute, puis c'est parti. Bips à la moitié, à 10 s et à 3-2-1, par-dessus ta musique.</div>
-      ${back}`;
+      <button class="gobtn" data-act="tm-go" style="margin-top:44px">GO</button>
+      ${back}</div>`;
   });
   function tmTotal() {
     if (T.mode === 'countdown') return T.cap;
@@ -276,6 +276,10 @@ Règles :
     const used = (new Blob([localStorage.getItem('forme.v1') || '']).size / 1024 / 1024);
     return `
       <div class="row"><button class="icon-btn" data-act="back">${ic('back')}</button><h1 style="margin:0">Réglages</h1></div>
+      <h2>Apparence</h2>
+      <div class="grid2">${[['dark', 'Sombre', '#000', '#fff', '#141414'], ['cosy', 'Cosy', '#F7F0E6', '#FF7A59', '#DDF3E6']].map(([k, l, bg, a, c]) => `<button class="card tap" style="margin:0;text-align:left;${(st.theme || 'dark') === k ? 'outline:2px solid var(--accent);outline-offset:2px' : ''}" data-act="st-theme" data-k="${k}">
+        <div style="height:74px;border-radius:14px;background:${bg};padding:10px;display:flex;gap:6px;align-items:flex-end;border:1px solid rgba(128,128,128,.25)"><i style="flex:1;height:40px;border-radius:9px;background:${c}"></i><i style="width:28px;height:28px;border-radius:50%;background:${a}"></i>${k === 'cosy' ? '<i style="width:16px;height:52px;border-radius:8px;background:#E9E3FB"></i>' : ''}</div>
+        <b class="mt8" style="display:block">${l}</b></button>`).join('')}</div>
       <h2>Profil</h2>
       <div class="card">
         <div class="row"><label for="pf-ph" style="width:64px;height:64px;border-radius:50%;background:#161616;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none">${pf.photo ? `<img src="${pf.photo}" style="width:100%;height:100%;object-fit:cover">` : ic('camera')}</label>
@@ -320,6 +324,7 @@ Règles :
   });
   A.act({
     'st': (el) => { S.settings[el.dataset.k] = el.value; A.save(); if (el.dataset.k === 'audio') A.setSession(el.value); },
+    'st-theme': (el) => { S.settings.theme = el.dataset.k; A.save(); A.applyTheme(); A.render(true); },
     'pf': (el) => { S.profile[el.dataset.k] = el.value; A.save(); },
     'pf-ph': async (el) => {
       const f = el.files[0]; if (!f) return;

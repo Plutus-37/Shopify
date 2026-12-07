@@ -66,7 +66,7 @@
 
   function traceSvg(pts, live) {
     const P = pts.filter((p) => p && p[0]);
-    if (P.length < 2) return `<svg class="trace" viewBox="0 0 300 220"><text x="150" y="115" fill="#555" text-anchor="middle" font-size="12">${live ? 'Le tracé apparaîtra ici' : 'Pas de tracé'}</text></svg>`;
+    if (P.length < 2) return `<svg class="trace" viewBox="0 0 300 220"><text x="150" y="115" style="fill:var(--mute2)" text-anchor="middle" font-size="12">${live ? 'Le tracé apparaîtra ici' : 'Pas de tracé'}</text></svg>`;
     const lat0 = P[0][0], k = Math.cos(toRad(lat0));
     const xy = P.map((p) => [p[1] * k, -p[0]]);
     const xs = xy.map((p) => p[0]), ys = xy.map((p) => p[1]);
@@ -78,8 +78,8 @@
     for (const p of pts) { if (!p[0]) { brk = true; continue; } d += (brk ? 'M' : 'L') + T(xy[j++]) + ' '; brk = false; }
     const e = T(xy[xy.length - 1]).split(' ');
     const s = T(xy[0]).split(' ');
-    return `<svg class="trace" viewBox="0 0 300 220"><path d="${d}" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-      <circle cx="${s[0]}" cy="${s[1]}" r="4" fill="#000" stroke="#fff" stroke-width="2"/><circle cx="${e[0]}" cy="${e[1]}" r="5.5" fill="#fff"/></svg>`;
+    return `<svg class="trace" viewBox="0 0 300 220"><path d="${d}" fill="none" style="stroke:var(--accent)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="${s[0]}" cy="${s[1]}" r="4" style="fill:var(--bg);stroke:var(--accent)" stroke-width="2"/><circle cx="${e[0]}" cy="${e[1]}" r="5.5" style="fill:var(--accent)"/></svg>`;
   }
 
   // ---------- Vue ----------

@@ -37,13 +37,17 @@
     return `
       <div class="row between"><div><div class="eyebrow">Musculation</div><h1>Séance</h1></div>
         <button class="icon-btn" data-act="nav" data-to="timer">${ic('timer')}</button></div>
-      <button class="btn block mt16" data-act="w-start">${ic('plus')} Séance libre</button>
-      <div class="row between"><h2>Mon programme</h2><button class="btn sm ghost" data-act="nav" data-to="program">${ic('edit')} Modifier</button></div>
-      ${days.length ? `<div class="col">${days.map((d) => `
-        <div class="card tap" data-act="w-start-day" data-id="${d.id}">
+      <div class="grid2 mt16">
+        <button class="btn" data-act="w-start">${ic('plus')} Séance libre</button>
+        <button class="btn dark" data-act="pg-new">${ic('edit')} Nouvelle séance</button></div>
+      <div class="xs mute mt8">Séance libre : tu ajoutes les exos que tu veux et tes perfs sont notées quand même.</div>
+      <div class="row between"><h2>Mon programme</h2><div class="row gap6"><button class="btn sm ghost" data-act="w-order">${reorder ? 'OK' : 'Ordre'}</button><button class="btn sm ghost" data-act="nav" data-to="program">${ic('edit')} Modifier</button></div></div>
+      ${days.length ? `<div class="col">${days.map((d, di) => `
+        <div class="card tap t-lift" ${reorder ? '' : `data-act="w-start-day" data-id="${d.id}"`}>
           <div class="row between"><div class="grow"><h3>${esc(d.name)}</h3>
             <div class="mute small ellipsis mt8">${d.items.map((i) => esc(A.ex(i.ex).n)).join(' · ') || 'Vide'}</div></div>
-            <span class="btn sm">${ic('play')} Go</span></div></div>`).join('')}</div>`
+            ${reorder ? `<span class="row gap6"><button class="icon-btn" data-act="w-mv" data-d="${di}" data-v="-1" ${di ? '' : 'disabled style="opacity:.3"'}>${ic('up')}</button><button class="icon-btn" data-act="w-mv" data-d="${di}" data-v="1" ${di < days.length - 1 ? '' : 'disabled style="opacity:.3"'}>${ic('down')}</button></span>` : `<span class="btn sm">${ic('play')} Go</span>`}</div></div>`).join('')}</div>
+        ${reorder ? `<button class="btn sm dark block mt16" data-act="nav" data-to="program">Changer quel jour je fais quelle séance</button>` : ''}`
         : `<div class="card empty">Aucun programme.<br><button class="btn sm mt16" data-act="nav" data-to="program">Créer mon programme</button></div>`}
       <div class="card tap mt16" data-act="nav" data-to="run"><div class="row between"><div class="row">${ic('run')}<div><h3>Course</h3><div class="mute small">${S.runs.length ? `Dernière : ${fmt(S.runs[S.runs.length - 1].dist / 1000, 1)} km, ${A.dateFR(S.runs[S.runs.length - 1].start, { weekday: 'short', day: 'numeric' })}` : 'Noter une sortie'}</div></div></div>${ic('chev')}</div></div>
       <div class="row between"><h2>Exercices</h2><button class="btn sm ghost" data-act="nav" data-to="lib">Bibliothèque ${ic('chev')}</button></div>
@@ -56,6 +60,7 @@
         : `<div class="card empty">Ta première séance apparaîtra ici.</div>`}`;
   });
 
+  let reorder = false;
   function newWorkout(name, items = [], dayId = null) {
     S.active = {
       id: A.uid(), start: Date.now(), name, dayId,
@@ -68,8 +73,17 @@
     A.save(); A.wake(true); A.nav('train');
   }
   A.act({
-    'w-start': () => newWorkout(`Séance du ${A.dateFR(Date.now(), { weekday: 'long' })}`),
-    'w-start-day': (el) => { const d = S.program.days.find((x) => x.id === el.dataset.id); if (d) newWorkout(d.name, d.items, d.id); },
+    'w-start': () => { A.closeSheet(); newWorkout(`Séance du ${A.dateFR(Date.now(), { weekday: 'long' })}`); },
+    'w-order': () => { reorder = !reorder; A.render(true); },
+    'w-mv': (el) => { const a = S.program.days, i = +el.dataset.d, j = i + +el.dataset.v; if (a[j]) { [a[i], a[j]] = [a[j], a[i]]; A.save(); A.render(true); } },
+    'pg-new': () => { const d = { id: A.uid(), name: `Nouvelle séance`, items: [] }; S.program.days.push(d); A.save(); A.nav('program'); setTimeout(() => { const el = document.querySelectorAll('[data-in=pg-dname]'); const last = el[el.length - 1]; if (last) { last.scrollIntoView({ block: 'center' }); last.select(); } }, 350); },
+    'w-other': () => {
+      if (S.active) { A.nav('train'); return; }
+      A.sheet(`<h3>Quelle séance aujourd'hui ?</h3><div class="col mt16">${S.program.days.map((d) => `<button class="btn dark block" style="justify-content:flex-start" data-act="w-start-day" data-id="${d.id}">${esc(d.name)}</button>`).join('')}
+        <button class="btn block" data-act="w-start">${ic('plus')} Séance libre (exos au choix)</button></div>
+        <div class="xs mute mt16">Pour changer durablement (ex : lundi ↔ mercredi), va dans Séance → Ordre → « Changer quel jour… ».</div>`);
+    },
+    'w-start-day': (el) => { A.closeSheet(); const d = S.program.days.find((x) => x.id === el.dataset.id); if (d) newWorkout(d.name, d.items, d.id); },
   });
 
   // ---------- Séance active ----------
@@ -86,7 +100,7 @@
             <div class="tnum" style="font-size:22px;font-weight:800" id="w-elapsed">${A.dur((Date.now() - w.start) / 1000)}</div></div>
           <button class="btn sm" data-act="w-finish">Terminer</button>
         </div>
-        <div class="row mt8 small mute" style="justify-content:center;gap:18px"><span><b style="color:#fff">${doneSets}</b> séries</span><span><b style="color:#fff">${fmt(volume)}</b> kg</span>
+        <div class="row mt8 small mute" style="justify-content:center;gap:18px"><span><b style="color:var(--fg)">${doneSets}</b> séries</span><span><b style="color:var(--fg)">${fmt(volume)}</b> kg</span>
         <button class="small link" data-act="rest-quick">Repos ${A.dur(S.settings.rest)}</button></div>
       </div>
       ${w.ex.map((e, i) => exCard(e, i)).join('')}
@@ -306,7 +320,7 @@
         <div class="card stat"><div class="v">${fmt(maxW(all), 1)}<span class="u">kg</span></div><div class="l">Charge max</div></div>
         <div class="card stat" style="margin-top:0"><div class="v">${ss.length}</div><div class="l">Séances</div></div>
       </div>
-      ${bestSet ? `<div class="mute small mt8">Meilleure série : <b style="color:#fff">${setStr(bestSet)}</b> · reps max ${maxReps}</div>` : ''}
+      ${bestSet ? `<div class="mute small mt8">Meilleure série : <b style="color:var(--fg)">${setStr(bestSet)}</b> · reps max ${maxReps}</div>` : ''}
       <h2>Progression</h2>
       <div class="chips">${[['e1rm', '1RM estimé'], ['max', 'Charge max'], ['vol', 'Volume']].map(([k, v]) => `<button class="chip ${exMetric === k ? 'on' : ''}" data-act="ex-metric" data-k="${k}">${v}</button>`).join('')}</div>
       <div class="card mt8">${A.lineChart(pts, { labels: (t) => A.dateFR(t, { day: 'numeric', month: 'short' }) })}</div>
