@@ -32,6 +32,28 @@
     }
     S.seeded = 1;
   }
+  if ((S.seeded || 0) < 2 && window.SEED2) {
+    const D = window.SEED2, uid0 = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    const lun = S.program.days.find((d) => /^Lundi/.test(d.name)), mer = S.program.days.find((d) => /^Mercredi/.test(d.name));
+    if (D.swap && lun && mer && S.program.week[1] === lun.id && S.program.week[3] === mer.id) { S.program.week[1] = mer.id; S.program.week[3] = lun.id; }
+    const W = D.workout;
+    if (!S.workouts.some((w) => w.seed === W.key)) {
+      const start = new Date(W.start).getTime();
+      S.workouts.push({ id: uid0(), seed: W.key, start, end: start + W.min * 60000, name: mer ? mer.name.replace(/^Mercredi — /, '') : W.name, dayId: mer ? mer.id : null, prs: [],
+        ex: W.ex.map(([id, sets, note]) => ({ id, note: note || '', target: '', rest: 0, sets: sets.map(([w, r, t]) => ({ w, r, done: true, ...(t ? { t } : {}) })) })) });
+      S.workouts.sort((a, b) => a.start - b.start);
+    }
+    D.meals.forEach((m) => {
+      const ts = new Date(m.at).getTime();
+      if (S.meals.some((x) => x.ts === ts && x.name === m.name)) return;
+      S.meals.push({ id: uid0(), ts, meal: m.meal, name: m.name, text: m.text, thumb: null, eval: m.eval,
+        items: m.items.map(([name, grams, kcal, protein, carbs, fat]) => ({ name, grams, kcal, protein, carbs, fat })) });
+    });
+    S.program.days.forEach((d) => { d.name = d.name.replace(/^(Lundi|Mardi|Mercredi|Jeudi|Vendredi|Samedi|Dimanche) — /, ''); });
+    S.memory = S.memory || [];
+    D.memory.forEach((t) => { if (!S.memory.some((m) => m.text === t)) S.memory.push({ ts: Date.now(), text: t }); });
+    S.seeded = 2;
+  }
   function applyTheme(t = S.settings.theme || 'dark') {
     document.documentElement.dataset.theme = t;
     const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'cosy' ? '#F7F0E6' : '#000000';

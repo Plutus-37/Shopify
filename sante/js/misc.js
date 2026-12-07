@@ -45,9 +45,11 @@
     else planCard = `<div class="card mt16 t-lift"><div class="eyebrow">Aujourd'hui</div><button class="btn sm mt16" data-act="w-other">Choisir une séance</button></div>`;
     return `
       ${fab()}
-      <div class="hero ${S.settings.theme === 'cosy' ? 'cosy' : ''}"><img src="img/${S.settings.theme === 'cosy' ? 'mascot.webp' : 'hero.jpg'}" alt="">
+      ${S.settings.theme === 'cosy' ? `<div class="row between" style="margin-top:8px"><div><div class="eyebrow">${A.dateFR(Date.now())}</div><h1 style="font-size:38px;margin-top:6px">${hello}${S.settings.name ? ', ' + esc(S.settings.name) : ''}.</h1></div>
+        <button class="icon-btn" style="width:48px;height:48px;padding:0;overflow:hidden" data-act="nav" data-to="reglages">${pp ? `<img src="${pp}" class="avatar" style="border:0;width:48px;height:48px">` : ic('gear')}</button></div>`
+      : `<div class="hero"><img src="img/hero.jpg" alt="">
         <div class="top"><button class="icon-btn" style="background:rgba(0,0,0,.4);padding:0;overflow:hidden" data-act="nav" data-to="reglages">${pp ? `<img src="${pp}" class="avatar" style="border:0">` : ic('gear')}</button></div>
-        <div class="in"><div class="eyebrow" style="color:#bbb">${A.dateFR(Date.now())}</div><h1>${hello}${S.settings.name ? ', ' + esc(S.settings.name) : ''}.</h1></div></div>
+        <div class="in"><div class="eyebrow" style="color:#bbb">${A.dateFR(Date.now())}</div><h1>${hello}${S.settings.name ? ', ' + esc(S.settings.name) : ''}.</h1></div></div>`}
       ${planCard}
       ${!sl ? `<div class="card mt16 t-sleep"><div class="eyebrow">Ta nuit</div><div class="small mute mt8">Combien d'heures tu as dormi ?</div>
         <div class="chips mt8" style="margin-bottom:-6px">${[5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5].map((x) => `<button class="chip" data-act="sl-set" data-h="${x}">${String(x).replace('.5', 'h30').replace(/^(\d+)$/, '$1h')}</button>`).join('')}</div></div>`
@@ -95,7 +97,9 @@
     const runs = S.runs.filter((r) => r.start >= Date.now() - 42 * 864e5).map((r) => `${A.dayKey(r.start)} : ${fmt(r.dist / 1000, 2)} km en ${A.dur(r.time)} (${A.paceStr(r.time / (r.dist / 1000))}/km)${r.hr ? `, FC moy ${r.hr}` : ''}${r.feel ? `, ressenti ${r.feel}` : ''}`);
     const wts = S.weights.slice(-10).map((w) => `${A.dayKey(w.ts)} : ${w.kg} kg`);
     const prog = S.program.days.map((d) => `${d.name} : ${d.items.map((i) => `${A.ex(i.ex).n} ${i.sets}×${i.reps}`).join(', ')}`);
-    return `PROFIL : homme, ${pf.height || '?'} cm, ${pf.age ? pf.age + ' ans' : 'âge non précisé'}. Objectif : ${pf.goal || '?'}. Contexte : ${pf.context || '-'}
+    return `CE QUE JE SAIS DE LUI (mémoire) :
+${(S.memory || []).map((m) => '- ' + m.text).join('\n') || '- rien'}
+PROFIL : homme, ${pf.height || '?'} cm, ${pf.age ? pf.age + ' ans' : 'âge non précisé'}. Objectif : ${pf.goal || '?'}. Contexte : ${pf.context || '-'}
 OBJECTIFS NUTRITION : ${G.kcal} kcal, P ${G.p} g, G ${G.c} g, L ${G.f} g.
 POIDS : ${wts.join(' ; ') || 'non noté'}
 PROGRAMME : ${prog.join(' || ')}. Course : ${S.program.run?.name || '-'} (mardi et dimanche).

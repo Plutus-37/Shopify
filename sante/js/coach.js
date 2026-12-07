@@ -53,10 +53,7 @@
     try {
       const sys = `${await loadSkill()}
 
-## Ce que je sais de toi (mémoire)
-${S.memory.map((m) => '- ' + m.text).join('\n') || '- (rien encore)'}
-
-## Tes données
+## Tes données (dont la mémoire : ce que tu sais de lui)
 ${A.coachData()}
 ${S.coach ? `Dernier bilan (${A.dayKey(S.coach.ts)}) : ${S.coach.r.headline} Priorités : ${S.coach.r.priorities.join(' / ')}` : ''}
 

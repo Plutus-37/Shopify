@@ -347,7 +347,7 @@
       ${w.prs && w.prs.length ? `<div class="card mt16"><div class="row">${ic('trophy')}<h3>Records</h3></div>${w.prs.map((p) => `<div class="small mt8">${esc(p)}</div>`).join('')}</div>` : ''}
       <h2>Exercices</h2>
       ${w.ex.map((e) => `<div class="card tap" data-act="nav" data-to="ex/${e.id}"><div class="row"><div class="thumb">${A.fig(e.id)}</div><div class="grow"><h3>${esc(A.ex(e.id).n)}</h3>
-        <div class="tnum small mt8">${e.sets.map((s, j) => `<div class="row between"><span class="mute">${s.t === 'w' ? 'Échauff.' : 'Série ' + (j + 1)}</span><span>${setStr(s)}</span></div>`).join('')}</div></div></div></div>`).join('')}`;
+        <div class="tnum small mt8">${e.sets.map((s, j) => `<div class="row between"><span class="mute">${s.t === 'w' ? 'Échauff.' : s.t === 'd' ? 'Dégressive' : 'Série ' + (e.sets.slice(0, j + 1).filter((x) => !x.t).length)}</span><span>${setStr(s)}</span></div>`).join('')}</div></div></div></div>`).join('')}`;
   });
   A.act({ 's-del': async (el) => { if (await A.confirmBox('Supprimer cette séance de l\'historique ?', 'Supprimer')) { S.workouts = S.workouts.filter((w) => w.id !== el.dataset.id); A.S.workouts = S.workouts; A.save(); A.nav('train'); } } });
 

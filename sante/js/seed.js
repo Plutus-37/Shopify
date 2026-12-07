@@ -55,3 +55,43 @@ window.SEED = {
     ] },
   ],
 };
+
+/* Mise à jour 2 : séance du lundi 7 déc. (Hevy), repas du jour, mémoire du coach, lundi ↔ mercredi */
+window.SEED2 = {
+  swap: true, // il fait la séance du mercredi le lundi et inversement
+  workout: {
+    key: 'seed-2026-12-07', start: '2026-12-07T18:48', min: 70, day: 'mer', name: 'Haut du corps A (fait lundi)',
+    ex: [
+      ['lateral_db', [[9, 20], [9, 20], [9, 20]]],
+      ['bench_db', [[28, 8], [26, 7], [26, 7], [14, 7, 'd']]],
+      ['lat_pulldown_neutral', [[62.5, 12], [62.5, 10], [62.5, 8], [55, 5, 'd']]],
+      ['incline_db', [[20, 9], [20, 6], [14, 5, 'd']]],
+      ['row_cable', [[55, 8], [52.5, 6], [45, 4, 'd']], 'Prise en V. La première est moyenne.'],
+      ['curl_incline', [[12, 12], [12, 5, 'd'], [10, 10], [10, 5, 'd']]],
+    ],
+  },
+  // estimations (corrigeables dans Nutrition)
+  meals: [
+    { at: '2026-12-07T07:30', meal: 'bk', name: 'Flocons d\'avoine, Kinder Bueno, Danao', text: '100 g de flocons d\'avoine à l\'eau, 1 Kinder Bueno, un peu de Danao',
+      items: [['Flocons d\'avoine', 100, 372, 13, 59, 7], ['Kinder Bueno (2 barres)', 43, 245, 4, 21, 16], ['Danao (~10 cl)', 100, 48, 1, 10, 0]],
+      eval: { score: 5, verdict: 'Bonne base d\'avoine, mais très peu de protéines pour démarrer la journée.', good: 'L\'avoine : énergie durable et pas chère.', improve: 'Ajoute une source de protéines : un grand verre de lait, 2 oeufs ou un yaourt / fromage blanc du self (+15-20 g).' } },
+    { at: '2026-12-07T12:30', meal: 'lu', name: 'Gros tacos cordon bleu, nuggets (cheat meal)', text: 'Cheat meal : tacos viande, cordon bleu, nuggets, sauce brésilienne, sauce blanche, frites',
+      items: [['Galette(s) de blé', 160, 480, 13, 80, 12], ['Viande hachée + cordon bleu + nuggets', 250, 640, 45, 30, 38], ['Frites', 120, 300, 4, 38, 15], ['Sauces (brésilienne, blanche)', 60, 300, 1, 6, 31], ['Fromage fondu', 30, 90, 4, 1, 8]],
+      eval: { score: 3, verdict: 'Cheat meal assumé : environ 1800 kcal, très gras, mais prévu dans ta semaine.', good: 'Beaucoup de protéines (~65 g) et ça aide ta prise de poids.', improve: 'Garde ce repas à 2 fois par semaine max et prends une seule sauce : ça retire facilement 150-250 kcal de gras.' } },
+    { at: '2026-12-07T16:30', meal: 'sn', name: 'Banane', text: '1 banane',
+      items: [['Banane', 120, 107, 1, 27, 0]],
+      eval: { score: 7, verdict: 'Bonne collation avant la séance.', good: 'Glucides faciles à digérer juste avant l\'entraînement.', improve: 'Ajoute un laitage ou une poignée d\'amandes pour avoir aussi des protéines.' } },
+    { at: '2026-12-07T20:15', meal: 'di', name: 'Tenders, pommes de terre, tarte au citron, pain', text: 'Internat : petits tenders, patates, tarte au citron, 3 morceaux de pain',
+      items: [['Tenders panés', 150, 390, 26, 22, 22], ['Pommes de terre', 250, 290, 5, 45, 9], ['Tarte au citron (1 part)', 100, 330, 4, 42, 16], ['Pain (3 morceaux)', 90, 245, 8, 50, 2]],
+      eval: { score: 5, verdict: 'Repas correct après la séance, mais plus de glucides et de dessert que de protéines.', good: 'Féculents + pain : bon pour recharger après l\'entraînement.', improve: 'Reprends des tenders ou prends le laitage à la place d\'un morceau de pain pour monter à 35-40 g de protéines.' } },
+  ],
+  memory: [
+    'Je préfère des réponses directes et honnêtes, sans flatterie. Ne jamais utiliser le mot « IA » ni d\'étoiles.',
+    'Je suis en internat : le midi et le soir je mange au self, je subis en partie le menu.',
+    'Je fais 2 cheat meals par semaine (souvent un gros tacos).',
+    'Le lundi est ma journée la plus dure : j\'y fais la séance Haut du corps A et le mercredi le Bas du corps A.',
+    'Je cours avec Nike Run Club (écran verrouillé) et je note mes courses ici.',
+    'Je pense viser entre 7h30 et 9h de sommeil ; à discuter avec le coach.',
+    'Je finis souvent mes exos par une série dégressive (drop set).',
+  ],
+};

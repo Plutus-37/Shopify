@@ -64,6 +64,7 @@ JUGEMENT DU REPAS (honnête, sans flatterie ni moralisme) :
     if (img) content.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: img } });
     const G = S.settings.goals, pf = S.profile || {}, t = dayTotal(A.dayKey());
     content.push({ type: 'text', text: `Profil : homme ${pf.height || '?'} cm, ${S.weights.length ? S.weights[S.weights.length - 1].kg + ' kg' : ''}. Objectif : ${pf.goal || 'prise de muscle'}. Contexte : ${pf.context || ''}
+Ce qu'on sait de lui : ${(S.memory || []).map((m) => m.text).join(' ; ') || '-'}
 Objectif journalier : ${G.kcal} kcal, ${G.p} g de protéines. Déjà mangé aujourd'hui avant ce repas : ${Math.round(t.kcal)} kcal, ${Math.round(t.p)} g de protéines.
 ${text ? `Description de l'utilisateur : ${text}` : 'Analyse ce repas.'}` });
     return ask({ system: FOOD_SYS, content, schema: FOOD_SCHEMA });
@@ -116,7 +117,7 @@ ${cat}`;
     const r = 64, C = 2 * Math.PI * r, f = Math.min(1, v / (goal || 1));
     return `<div class="ring"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="${r}" style="stroke:var(--line)" stroke-width="10" fill="none"/>
       <circle cx="75" cy="75" r="${r}" style="stroke:var(--ring);transition:stroke-dashoffset .6s" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - f)}"/></svg>
-      <div class="c"><b>${fmt(Math.max(0, goal - v))}</b><span class="mute xs">${v > goal ? 'en trop' : 'restantes'}</span></div></div>`;
+      <div class="c"><b>${fmt(Math.abs(goal - v))}</b><span class="mute xs">${v > goal ? 'en trop' : 'restantes'}</span></div></div>`;
   }
   A.ring = ring;
   function macroBar(label, v, g, k = '') {
