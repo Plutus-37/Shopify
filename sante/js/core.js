@@ -3,7 +3,7 @@
   const KEY = 'forme.v1';
   const DEF = {
     workouts: [], active: null, runs: [], activeRun: null, meals: [], weights: [],
-    program: { days: [], week: {}, run: null, rules: [] }, custom: [], sleep: [], profile: {}, coach: null, seeded: 0,
+    program: { days: [], week: {}, run: null, rules: [] }, custom: [], sleep: [], profile: {}, coach: null, chat: [], memory: [], seeded: 0,
     settings: {
       apiKey: '', model: 'claude-opus-5-5', rest: 90, goals: { kcal: 2840, p: 140, c: 390, f: 80 },
       theme: 'dark', audio: 'ambient', lockBeep: false, voice: true, volume: 0.9, name: '',
@@ -86,6 +86,8 @@
     x: '<path d="M6 6l12 12M18 6 6 18"/>',
     back: '<path d="M15 5l-7 7 7 7"/>',
     chev: '<path d="M9 5l7 7-7 7"/>',
+    chat: '<path d="M20.5 11.5a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1.3-4.4A8.5 8.5 0 1 1 20.5 11.5z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/>',
+    send: '<path d="M12 19V5M6 11l6-6 6 6"/>',
     dots: '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
     trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
     camera: '<path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="4"/>',
@@ -281,7 +283,7 @@
     v.innerHTML = fn(...current.args) || '';
     if (!keepScroll) { v.classList.remove('view-enter'); void v.offsetWidth; v.classList.add('view-enter'); window.scrollTo(0, 0); }
     else window.scrollTo(0, y);
-    const tab = { home: 'home', train: 'train', workout: 'train', ex: 'train', lib: 'train', program: 'train', session: 'train', run: 'train', runs: 'train', rundetail: 'train', food: 'food', stats: 'stats', reglages: 'home', timer: 'timer' }[current.name] || 'home';
+    const tab = { home: 'home', train: 'train', workout: 'train', ex: 'train', lib: 'train', program: 'train', session: 'train', run: 'train', runs: 'train', rundetail: 'train', food: 'food', stats: 'stats', reglages: 'home', coach: 'home', timer: 'timer' }[current.name] || 'home';
     $$('#tabs a').forEach((a) => a.classList.toggle('on', a.dataset.tab === tab));
     const after = routes[current.name + ':after']; if (after) after(...current.args);
   }

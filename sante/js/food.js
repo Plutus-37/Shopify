@@ -7,15 +7,16 @@
   async function client() {
     const key = S.settings.apiKey.trim();
     if (!key) throw new Error('Ajoute ta clé API Anthropic dans Réglages');
-    if (!sdk) sdk = (await import('https://esm.sh/@anthropic-ai/sdk')).default;
+    if (!sdk) sdk = (await import('https://esm.sh/@anthropic-ai/sdk@1.18.0')).default;
     return new sdk({ apiKey: key, dangerouslyAllowBrowser: true });
   }
-  async function ask({ system, content, schema, maxTokens = 8000 }) {
+  async function ask({ system, content, messages, schema, maxTokens = 8000, cache = false }) {
     const c = await client();
     const model = S.settings.model;
     const req = {
-      model, max_tokens: maxTokens, system,
-      messages: [{ role: 'user', content }],
+      model, max_tokens: maxTokens,
+      system: cache ? [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }] : system,
+      messages: messages || [{ role: 'user', content }],
       output_config: { format: { type: 'json_schema', schema } },
     };
     let res;
@@ -115,7 +116,7 @@ ${cat}`;
     const r = 64, C = 2 * Math.PI * r, f = Math.min(1, v / (goal || 1));
     return `<div class="ring"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="${r}" style="stroke:var(--line)" stroke-width="10" fill="none"/>
       <circle cx="75" cy="75" r="${r}" style="stroke:var(--ring);transition:stroke-dashoffset .6s" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - f)}"/></svg>
-      <div class="c"><b>${fmt(Math.max(0, goal - v))}</b><span class="mute xs">${v > goal ? 'kcal en trop' : 'kcal restantes'}</span></div></div>`;
+      <div class="c"><b>${fmt(Math.max(0, goal - v))}</b><span class="mute xs">${v > goal ? 'en trop' : 'restantes'}</span></div></div>`;
   }
   A.ring = ring;
   function macroBar(label, v, g, k = '') {

@@ -4,7 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#000000">
-<script>try{var t=(JSON.parse(localStorage.getItem('forme.v1')||'{}').settings||{}).theme;if(t){document.documentElement.dataset.theme=t;if(t==='cosy')document.querySelector('meta[name=theme-color]').content='#F7F0E6';}}catch(e){}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://esm.sh; connect-src 'self' https://api.anthropic.com https://esm.sh; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<script src="js/theme.js?v=6"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,7 +16,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="icon" href="img/icon-192.png">
-<link rel="stylesheet" href="css/app.css?v=5">
+<link rel="stylesheet" href="css/app.css?v=6">
 </head>
 <body>
 <main id="view"></main>
@@ -37,17 +39,15 @@
 <div id="sheet"></div>
 <div id="toast"></div>
 <div id="countdown"></div>
-<script src="js/figure.js?v=5"></script>
-<script src="js/exercises.js?v=5"></script>
-<script src="js/seed.js?v=5"></script>
-<script src="js/core.js?v=5"></script>
-<script src="js/train.js?v=5"></script>
-<script src="js/run.js?v=5"></script>
-<script src="js/food.js?v=5"></script>
-<script src="js/misc.js?v=5"></script>
-<script>
-  App.render();
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-</script>
+<script src="js/figure.js?v=6"></script>
+<script src="js/exercises.js?v=6"></script>
+<script src="js/seed.js?v=6"></script>
+<script src="js/core.js?v=6"></script>
+<script src="js/train.js?v=6"></script>
+<script src="js/run.js?v=6"></script>
+<script src="js/food.js?v=6"></script>
+<script src="js/misc.js?v=6"></script>
+<script src="js/coach.js?v=6"></script>
+<script src="js/boot.js?v=6"></script>
 </body>
 </html>

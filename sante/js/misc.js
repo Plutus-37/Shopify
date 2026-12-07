@@ -44,7 +44,8 @@
     else if (plan && plan.type === 'rest') planCard = `<div class="card mt16 t-sleep"><div class="row between"><div class="eyebrow">Aujourd'hui</div><button class="small link" data-act="w-other">Séance quand même</button></div><h3 class="mt8" style="font-size:20px">Repos</h3><div class="mute small mt8">Marche tranquille facultative. Demain : ${esc(nextLabel())}.</div></div>`;
     else planCard = `<div class="card mt16 t-lift"><div class="eyebrow">Aujourd'hui</div><button class="btn sm mt16" data-act="w-other">Choisir une séance</button></div>`;
     return `
-      <div class="hero"><img src="img/${S.settings.theme === 'cosy' ? 'hero-cosy.jpg' : 'hero.jpg'}" alt="">
+      ${fab()}
+      <div class="hero ${S.settings.theme === 'cosy' ? 'cosy' : ''}"><img src="img/${S.settings.theme === 'cosy' ? 'mascot.webp' : 'hero.jpg'}" alt="">
         <div class="top"><button class="icon-btn" style="background:rgba(0,0,0,.4);padding:0;overflow:hidden" data-act="nav" data-to="reglages">${pp ? `<img src="${pp}" class="avatar" style="border:0">` : ic('gear')}</button></div>
         <div class="in"><div class="eyebrow" style="color:#bbb">${A.dateFR(Date.now())}</div><h1>${hello}${S.settings.name ? ', ' + esc(S.settings.name) : ''}.</h1></div></div>
       ${planCard}
@@ -52,7 +53,7 @@
         <div class="chips mt8" style="margin-bottom:-6px">${[5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5].map((x) => `<button class="chip" data-act="sl-set" data-h="${x}">${String(x).replace('.5', 'h30').replace(/^(\d+)$/, '$1h')}</button>`).join('')}</div></div>`
         : `<div class="card mt16 row between t-sleep"><div><div class="eyebrow">Ta nuit</div><b class="tnum" style="font-size:20px">${String(sl.h).replace('.5', 'h30').replace(/^(\d+)$/, '$1h')}</b></div><button class="btn sm ghost" data-act="sl-del">Modifier</button></div>`}
       <div class="card tap mt16 t-food" data-act="nav" data-to="food"><div class="row" style="gap:16px">
-        <div style="width:86px;height:86px;flex:none">${A.ring(t.kcal, G.kcal).replace('class="ring"', 'class="ring" style="width:86px;height:86px"').replace('<b>', '<b style="font-size:18px">')}</div>
+        <div class="ring-sm">${A.ring(t.kcal, G.kcal)}</div>
         <div class="grow"><div class="eyebrow">Nutrition du jour</div><div class="mt8 tnum"><b style="font-size:22px">${fmt(t.kcal)}</b><span class="mute"> / ${fmt(G.kcal)} kcal</span></div>
         <div class="mute small tnum">P ${fmt(t.p)} / ${G.p} g · G ${fmt(t.c)} · L ${fmt(t.f)}</div></div></div></div>
       <div class="card mt16"><div class="row between"><div class="eyebrow">Cette semaine</div><span class="mute small">${wkW.length} séance${wkW.length > 1 ? 's' : ''} · ${fmt(wkKm, 1)} km</span></div>
@@ -63,6 +64,7 @@
       </div>
       ${S.coach ? `<div class="card tap mt16 t-coach" data-act="nav" data-to="stats"><div class="row between"><div class="grow"><div class="eyebrow">Dernier bilan · ${A.dateFR(S.coach.ts, { day: 'numeric', month: 'short' })}</div><h3 class="mt8">${esc(S.coach.r.headline)}</h3></div><span class="score">${S.coach.r.score}/10</span></div></div>` : ''}`;
   });
+  const fab = () => `<button class="fab" data-act="nav" data-to="coach" aria-label="Parler au coach">${ic('chat')}</button>`;
   function nextLabel() { const p = todayPlan(1); return !p ? 'libre' : p.type === 'run' ? 'course facile' : p.type === 'rest' ? 'repos' : p.day.name.replace(/^\w+ — /, ''); }
   A.act({
     'sl-set': (el) => { const k = A.dayKey(); S.sleep = S.sleep.filter((s) => s.day !== k); A.S.sleep = S.sleep; S.sleep.push({ day: k, h: +el.dataset.h }); A.save(); A.render(true); },
@@ -103,6 +105,7 @@ SOMMEIL (14 j) : ${sleep.join(' ; ') || 'non noté'}
 NUTRITION (14 j) : ${food.join('\n') || 'non notée'}
 Aujourd'hui : ${A.dayKey()}.`;
   }
+  A.coachData = coachData;
   const COACH_SYS = `Tu es le coach d'un jeune sportif hybride (musculation + course à pied). Tu fais un bilan honnête de ses 14 derniers jours à partir des données fournies.
 Règles :
 - Tutoie, sois direct et concret, sans flatterie ni remplissage. Si quelque chose ne va pas, dis-le clairement.
@@ -131,7 +134,7 @@ Règles :
     const C = S.coach;
     const list = (a) => `<ul>${a.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
     return `
-      <h1>Bilan</h1>
+      ${fab()}<h1>Bilan</h1>
       <div class="grid3 mt16">
         <div class="card stat"><div class="v">${fmt(lastW, 1)}</div><div class="l">kg</div></div>
         <div class="card stat" style="margin-top:0"><div class="v">${avgS ? fmt(avgS, 1) : '–'}</div><div class="l">h de sommeil moy.</div></div>
@@ -304,7 +307,10 @@ Règles :
         <div class="xs mute mt8">À créer sur console.anthropic.com (payé à l'usage, à part de l'abonnement Claude). Elle reste uniquement sur ce téléphone.</div>
         <label class="f">Modèle</label><select data-ch="st" data-k="model">
           ${[['claude-opus-5-5', 'Claude Opus 5.5 — le plus précis'], ['claude-sonnet-5-5', 'Claude Sonnet 5.5 — équilibré'], ['claude-haiku-5-5', 'Claude Haiku 5.5 — le moins cher']].map(([v, l]) => `<option value="${v}" ${st.model === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
-        <button class="btn sm dark mt16" data-act="st-test">Tester la clé</button></div>
+        <button class="btn sm dark mt16" data-act="st-test">Tester la clé</button>
+        <div class="xs mute mt8">Conseil sécurité : sur console.anthropic.com, mets une limite de dépense mensuelle (ex : 5 €). Même si la clé fuitait, la casse serait plafonnée.</div>
+        <label class="f">Lien de ton projet Claude (facultatif)</label><input value="${esc(st.claudeUrl || '')}" data-in="st" data-k="claudeUrl" placeholder="https://claude.ai/project/…" inputmode="url">
+        <div class="xs mute mt8">Pour continuer une discussion dans l'appli Claude avec ton abonnement : le coach copie tes données et ouvre ce lien.</div></div>
       <h2>Séance & sons</h2>
       <div class="card">
         <label class="f" style="margin-top:0">Repos par défaut</label><button class="field-t" data-act="st-rest"><span>Entre deux séries</span><b>${A.dur(st.rest)}</b></button>
