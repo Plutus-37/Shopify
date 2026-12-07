@@ -214,6 +214,8 @@
     ['tibialis', 'Relevé tibial', 'mol', 'pdc', 'wallsit'],
     // ABDOS
     ['crunch', 'Crunch', 'abs', 'pdc', 'crunch'],
+    ['crunch_oblique', 'Crunch oblique au sol', 'abs', 'pdc', 'crunch'],
+    ['reverse_crunch', 'Reverse crunch', 'abs', 'pdc', 'legraise'],
     ['crunch_cable', 'Crunch poulie (à genoux)', 'abs', 'poulie', 'stretch'],
     ['crunch_machine', 'Crunch machine', 'abs', 'machine', 'crunch'],
     ['crunch_decline', 'Crunch décliné', 'abs', 'pdc', 'situp'],

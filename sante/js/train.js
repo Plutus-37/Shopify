@@ -45,6 +45,7 @@
             <div class="mute small ellipsis mt8">${d.items.map((i) => esc(A.ex(i.ex).n)).join(' · ') || 'Vide'}</div></div>
             <span class="btn sm">${ic('play')} Go</span></div></div>`).join('')}</div>`
         : `<div class="card empty">Aucun programme.<br><button class="btn sm mt16" data-act="nav" data-to="program">Créer mon programme</button></div>`}
+      <div class="card tap mt16" data-act="nav" data-to="run"><div class="row between"><div class="row">${ic('run')}<div><h3>Course</h3><div class="mute small">${S.runs.length ? `Dernière : ${fmt(S.runs[S.runs.length - 1].dist / 1000, 1)} km, ${A.dateFR(S.runs[S.runs.length - 1].start, { weekday: 'short', day: 'numeric' })}` : 'Noter une sortie'}</div></div></div>${ic('chev')}</div></div>
       <div class="row between"><h2>Exercices</h2><button class="btn sm ghost" data-act="nav" data-to="lib">Bibliothèque ${ic('chev')}</button></div>
       <h2>Historique</h2>
       ${hist.length ? `<div class="list">${hist.map((w) => `
@@ -341,9 +342,8 @@
     const days = S.program.days;
     return `
       <div class="row"><button class="icon-btn" data-act="nav" data-to="train">${ic('back')}</button><div class="grow"><div class="eyebrow">Planification</div><h1 style="margin:0">Programme</h1></div></div>
-      <div class="card mt16"><div class="row">${ic('sparkle')}<h3>Importer avec l'IA</h3></div>
-        <div class="mute small mt8">Colle ton programme tel quel (texte, notes, copie d'un PDF). L'IA le range en jours, séries, reps et repos, et associe chaque exo à la bibliothèque.</div>
-        <button class="btn sm mt16" data-act="pg-ai">Coller mon programme</button></div>
+      ${weekHtml()}
+      ${S.program.rules && S.program.rules.length ? `<div class="card mt16 coach"><div class="eyebrow">Règles du programme</div><ul>${S.program.rules.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
       ${days.map((d, di) => `
         <div class="card mt16">
           <div class="row"><input value="${esc(d.name)}" data-in="pg-dname" data-d="${di}" style="font-weight:700;font-size:17px">
@@ -357,13 +357,30 @@
                 <div class="grid3 mt8" style="gap:6px">
                   <div><div class="xs mute">Séries</div><input inputmode="numeric" value="${esc(it.sets)}" data-in="pg-ival" data-d="${di}" data-i="${ii}" data-k="sets" style="padding:8px"></div>
                   <div><div class="xs mute">Reps</div><input value="${esc(it.reps)}" data-in="pg-ival" data-d="${di}" data-i="${ii}" data-k="reps" placeholder="8-10" style="padding:8px"></div>
-                  <div><div class="xs mute">Repos (s)</div><input inputmode="numeric" value="${esc(it.rest)}" data-in="pg-ival" data-d="${di}" data-i="${ii}" data-k="rest" placeholder="90" style="padding:8px"></div>
+                  <div><div class="xs mute">Repos</div><button class="field-t" style="padding:7px 8px;border-radius:12px" data-act="pg-rest" data-d="${di}" data-i="${ii}"><b style="font-size:16px">${it.rest ? A.dur(+it.rest) : '—'}</b></button></div>
                 </div>
                 <input class="mt8" value="${esc(it.note)}" data-in="pg-ival" data-d="${di}" data-i="${ii}" data-k="note" placeholder="Note (tempo, RPE, réglage…)" style="padding:8px;font-size:14px">
               </div></div>`).join('')}
           <button class="btn sm dark block mt16" data-act="pg-iadd" data-d="${di}">${ic('plus')} Exercice</button>
         </div>`).join('')}
-      <button class="btn block mt16" data-act="pg-dadd">${ic('plus')} Ajouter un jour</button>`;
+      <button class="btn block mt16" data-act="pg-dadd">${ic('plus')} Ajouter un jour</button>
+      <div class="card mt16"><h3>Remplacer par un autre programme</h3>
+        <div class="mute small mt8">Colle un programme écrit (texte, notes, copie d'un PDF) : il est rangé en jours, séries, reps et repos, et chaque exo est relié à la bibliothèque.</div>
+        <button class="btn sm dark mt16" data-act="pg-ai">Coller un programme</button></div>`;
+  });
+  const WDS = [[1, 'Lun'], [2, 'Mar'], [3, 'Mer'], [4, 'Jeu'], [5, 'Ven'], [6, 'Sam'], [0, 'Dim']];
+  function weekLabel(v) { if (!v) return '—'; if (v === 'run') return 'Course'; if (v === 'rest') return 'Repos'; const d = S.program.days.find((x) => x.id === v); return d ? d.name.replace(/^\w+ — /, '') : '—'; }
+  function weekHtml() {
+    return `<div class="card mt16"><div class="eyebrow">Ma semaine</div>${WDS.map(([n, l]) => `<div class="row between mt8 tap" data-act="pg-wk" data-n="${n}"><span class="mute" style="width:44px">${l}</span><b class="grow ellipsis small">${esc(weekLabel(S.program.week[n]))}</b>${ic('chev')}</div>`).join('')}
+      ${S.program.run ? `<div class="xs mute mt16">${esc(S.program.run.note || '')}</div>` : ''}</div>`;
+  }
+  A.act({
+    'pg-wk': (el) => {
+      const n = +el.dataset.n;
+      const opts = [...S.program.days.map((d) => [d.id, d.name]), ['run', 'Course'], ['rest', 'Repos'], ['', 'Rien']];
+      A.sheet(`<h3>${WDS.find((w) => w[0] === n)[1]}</h3><div class="col mt16">${opts.map(([v, l]) => `<button class="btn ${S.program.week[n] === v || (!v && !S.program.week[n]) ? '' : 'dark'} block" data-act="pg-wk-set" data-n="${n}" data-v="${v}">${esc(l)}</button>`).join('')}</div>`);
+    },
+    'pg-wk-set': (el) => { const n = +el.dataset.n; if (el.dataset.v) S.program.week[n] = el.dataset.v; else delete S.program.week[n]; A.save(); A.closeSheet(); A.render(true); },
   });
   A.act({
     'pg-dadd': () => { S.program.days.push({ id: A.uid(), name: `Jour ${S.program.days.length + 1}`, items: [] }); A.save(); A.render(true); },
@@ -380,6 +397,7 @@
     'pg-ddup': (el) => { const d = structuredClone(S.program.days[+el.dataset.d]); d.id = A.uid(); d.name += ' (copie)'; S.program.days.splice(+el.dataset.d + 1, 0, d); A.save(); A.closeSheet(); A.render(true); },
     'pg-ddel': (el) => { S.program.days.splice(+el.dataset.d, 1); A.save(); A.closeSheet(); A.render(true); },
     'pg-iadd': (el) => { const d = +el.dataset.d; picker((ids) => { ids.forEach((id) => S.program.days[d].items.push({ ex: id, sets: 3, reps: '8-12', rest: '', note: '' })); A.save(); A.render(true); }); },
+    'pg-rest': async (el) => { const it = S.program.days[+el.dataset.d].items[+el.dataset.i]; const v = await A.pickTime(+it.rest || S.settings.rest, 'Repos'); if (v) { it.rest = v; A.save(); A.render(true); } },
     'pg-ival': (el) => { S.program.days[+el.dataset.d].items[+el.dataset.i][el.dataset.k] = el.value; A.save(); },
     'pg-imove': (el) => { const a = S.program.days[+el.dataset.d].items, i = +el.dataset.i, j = i + +el.dataset.v; if (a[j]) { [a[i], a[j]] = [a[j], a[i]]; A.save(); A.render(true); } },
     'pg-idel': (el) => { S.program.days[+el.dataset.d].items.splice(+el.dataset.i, 1); A.save(); A.render(true); },
@@ -387,13 +405,14 @@
       A.sheet(`<h3>Importer mon programme</h3>
         <div class="mute small mt8">Il remplacera le programme actuel.</div>
         <textarea id="pg-txt" class="mt16" style="min-height:240px" placeholder="Ex :\nLundi — Push\nDéveloppé couché 4x6-8 repos 2min\nDéveloppé incliné haltères 3x10\n…"></textarea>
-        <button class="btn block mt16" data-act="pg-ai-go" id="pg-ai-go">${ic('sparkle')} Analyser</button>`, { full: true });
+        <button class="btn block mt16" data-act="pg-ai-go" id="pg-ai-go">Ranger mon programme</button>`, { full: true });
     },
     'pg-ai-go': async () => {
       const txt = $('#pg-txt').value.trim(); if (!txt) return;
       const b = $('#pg-ai-go'); b.disabled = true; b.innerHTML = '<span class="spinner" style="width:20px;height:20px"></span> Analyse…';
       try {
         const res = await A.ai.parseProgram(txt);
+        S.program.week = {};
         S.program.days = res.days.map((d) => ({
           id: A.uid(), name: d.name,
           items: d.items.map((it) => {
@@ -406,7 +425,7 @@
           }),
         }));
         A.save(); A.closeSheet(); A.render(); A.toast('Programme importé — vérifie-le');
-      } catch (e) { A.toast(e.message, 4000); b.disabled = false; b.innerHTML = `${ic('sparkle')} Analyser`; }
+      } catch (e) { A.toast(e.message, 4000); b.disabled = false; b.textContent = 'Ranger mon programme'; }
     },
   });
 })();

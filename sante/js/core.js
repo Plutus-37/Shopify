@@ -3,9 +3,9 @@
   const KEY = 'forme.v1';
   const DEF = {
     workouts: [], active: null, runs: [], activeRun: null, meals: [], weights: [],
-    program: { days: [] }, custom: [],
+    program: { days: [], week: {}, run: null, rules: [] }, custom: [], sleep: [], profile: {}, coach: null, seeded: 0,
     settings: {
-      apiKey: '', model: 'claude-opus-5-5', rest: 90, goals: { kcal: 2500, p: 160, c: 280, f: 75 },
+      apiKey: '', model: 'claude-opus-5-5', rest: 90, goals: { kcal: 2840, p: 140, c: 390, f: 80 },
       audio: 'ambient', lockBeep: false, voice: true, volume: 0.9, name: '',
     },
   };
@@ -14,6 +14,24 @@
   S = Object.assign(structuredClone(DEF), S);
   S.settings = Object.assign(structuredClone(DEF.settings), S.settings || {});
   S.settings.goals = Object.assign({}, DEF.settings.goals, S.settings.goals || {});
+  S.program = Object.assign({ days: [], week: {}, run: null, rules: [] }, S.program || {});
+
+  // Données de départ (une seule fois)
+  if (!S.seeded && window.SEED) {
+    const D = window.SEED, uid0 = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    S.profile = Object.assign({}, D.profile, S.profile);
+    const g = S.settings.goals;
+    if (g.kcal === 2500 && g.p === 160) S.settings.goals = { ...D.goals };
+    if (!S.weights.length) S.weights.push({ ts: Date.now(), kg: D.weight });
+    if (!S.runs.length) D.runs.forEach((r) => { const [m, sec] = r.t.split(':').map(Number); S.runs.push({ id: uid0(), start: new Date(r.d).getTime(), time: m * 60 + sec, dist: r.km * 1000, splits: [], pts: [], src: 'nrc' }); });
+    if (!S.program.days.length) {
+      const ids = {};
+      S.program.days = D.days.map((d) => { const id = uid0(); ids[d.key] = id; return { id, name: d.name, items: d.items.map(([ex, sets, reps, rest, note]) => ({ ex, sets, reps, rest, note })) }; });
+      S.program.week = Object.fromEntries(Object.entries(D.week).map(([wd, k]) => [wd, ids[k] || k]));
+      S.program.run = D.run; S.program.rules = D.rules;
+    }
+    S.seeded = 1;
+  }
 
   let saveT = null;
   function save(now) {
@@ -66,7 +84,7 @@
     dots: '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
     trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
     camera: '<path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="4"/>',
-    sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>',
+
     up: '<path d="M6 15l6-6 6 6"/>', down: '<path d="M6 9l6 6 6-6"/>',
     play: '<path d="M7 4l13 8-13 8z"/>', pause: '<path d="M8 5v14M16 5v14"/>', stop: '<rect x="6" y="6" width="12" height="12" rx="1"/>',
     edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
@@ -258,7 +276,7 @@
     v.innerHTML = fn(...current.args) || '';
     if (!keepScroll) { v.classList.remove('view-enter'); void v.offsetWidth; v.classList.add('view-enter'); window.scrollTo(0, 0); }
     else window.scrollTo(0, y);
-    const tab = { home: 'home', train: 'train', workout: 'train', ex: 'train', lib: 'train', program: 'train', session: 'train', run: 'run', runs: 'run', rundetail: 'run', food: 'food', stats: 'stats', reglages: 'home', timer: 'home' }[current.name] || 'home';
+    const tab = { home: 'home', train: 'train', workout: 'train', ex: 'train', lib: 'train', program: 'train', session: 'train', run: 'train', runs: 'train', rundetail: 'train', food: 'food', stats: 'stats', reglages: 'home', timer: 'timer' }[current.name] || 'home';
     $$('#tabs a').forEach((a) => a.classList.toggle('on', a.dataset.tab === tab));
     const after = routes[current.name + ':after']; if (after) after(...current.args);
   }
@@ -281,6 +299,33 @@
     'rest-add': (el) => restAdd(+el.dataset.d),
     'rest-skip': () => restStop(),
   });
+
+  // ---------- Sélecteur de durée à roulette ----------
+  const WHEEL = (() => { const v = []; for (let x = 5; x <= 60; x += 5) v.push(x); for (let x = 70; x <= 300; x += 10) v.push(x); for (let x = 330; x <= 600; x += 30) v.push(x); for (let x = 720; x <= 3600; x += 60) v.push(x); return v; })();
+  const wheelLabel = (s) => (s < 60 ? `${s} secondes` : s % 60 === 0 && s < 3600 ? `${s / 60} minute${s > 60 ? 's' : ''}` : s === 3600 ? '1 heure' : `${pad(Math.floor(s / 60))}:${pad(s % 60)} minutes`);
+  function pickTime(cur, title = 'Durée', values = WHEEL) {
+    return new Promise((res) => {
+      const vals = values.includes(cur) ? values : values.concat(cur).sort((a, b) => a - b);
+      const pn = sheet(`<h3 class="center">${esc(title)}</h3>
+        <div class="wheel mt16"><div class="wheel-hl"></div><div class="wheel-sc" id="wh">${vals.map((v) => `<div class="wheel-it" data-v="${v}">${wheelLabel(v)}</div>`).join('')}</div></div>
+        <button class="link center small mt16" style="display:block;margin:14px auto 0" data-act="wh-perso">Temps perso</button>
+        <div id="wh-p" style="display:none" class="row mt8"><input id="wh-m" inputmode="numeric" placeholder="min" class="center"><span>:</span><input id="wh-s" inputmode="numeric" placeholder="sec" class="center"></div>
+        <button class="btn block mt16" data-act="wh-ok">OK</button>`, { onClose: () => res(null) });
+      const sc = pn.querySelector('#wh'), H = 52;
+      const idx = () => Math.max(0, Math.min(vals.length - 1, Math.round(sc.scrollTop / H)));
+      const paint = () => { const i = idx(); sc.querySelectorAll('.wheel-it').forEach((e, k) => { const d = Math.abs(k - i); e.style.opacity = d === 0 ? 1 : d === 1 ? 0.55 : 0.25; e.style.transform = `scale(${d === 0 ? 1 : d === 1 ? 0.9 : 0.8})`; }); };
+      requestAnimationFrame(() => { sc.scrollTop = vals.indexOf(cur) * H; paint(); });
+      let lt = -1; sc.addEventListener('scroll', () => { paint(); const i = idx(); if (i !== lt) { lt = i; } }, { passive: true });
+      sc.addEventListener('click', (e) => { const it = e.target.closest('.wheel-it'); if (it) sc.scrollTo({ top: vals.indexOf(+it.dataset.v) * H, behavior: 'smooth' }); });
+      pn.querySelector('[data-act=wh-perso]').onclick = () => { pn.querySelector('#wh-p').style.display = 'flex'; pn.querySelector('#wh-m').focus(); };
+      pn.querySelector('[data-act=wh-ok]').onclick = () => {
+        let v = vals[idx()];
+        const m = pn.querySelector('#wh-m').value, se = pn.querySelector('#wh-s').value;
+        if (pn.querySelector('#wh-p').style.display !== 'none' && (m || se)) v = (parseInt(m, 10) || 0) * 60 + (parseInt(se, 10) || 0);
+        sheetClose = null; closeSheet(); res(Math.max(1, v));
+      };
+    });
+  }
 
   // ---------- Graphique en ligne ----------
   function lineChart(pts, opts = {}) {
@@ -319,6 +364,6 @@
   window.App = {
     S, save, uid, esc, $, $$, fmt, dur, pad, dayKey, dateFR, timeFR, e1rm, startOfWeek, ic, toast, sheet, closeSheet, confirmBox,
     beep, tick, go, cue, doneSound, speak, unlockAudio, setSession, wake, restStart, restStop, restAdd, R,
-    route, act, render, nav, lineChart, ex, allEx, fig, get current() { return current; },
+    route, act, render, nav, lineChart, pickTime, wheelLabel, ex, allEx, fig, get current() { return current; },
   };
 })();

@@ -90,17 +90,19 @@
     const wk = S.runs.filter((x) => x.start >= A.startOfWeek()).reduce((m, x) => m + x.dist, 0);
     const tot = S.runs.reduce((m, x) => m + x.dist, 0);
     return `
-      <div class="row between"><div><div class="eyebrow">Running</div><h1>Course</h1></div></div>
+      <div class="row"><button class="icon-btn" data-act="nav" data-to="train">${ic('back')}</button><div class="grow"><div class="eyebrow">Running</div><h1 style="margin:0">Course</h1></div></div>
       <div class="grid2 mt16">
         <div class="card stat"><div class="v">${fmt(wk / 1000, 1)}<span class="u">km</span></div><div class="l">Cette semaine</div></div>
         <div class="card stat" style="margin-top:0"><div class="v">${fmt(tot / 1000, 1)}<span class="u">km</span></div><div class="l">Total</div></div>
       </div>
-      <button class="gobtn" data-act="run-go">START</button>
-      <div class="center mute small">Compte à rebours 3-2-1, puis le GPS enregistre.<br>Garde l'appli ouverte (écran allumé) pendant la course.</div>
+      ${S.program.run ? `<div class="card mt16"><div class="eyebrow">Ta sortie type</div><h3 class="mt8">${esc(S.program.run.name)}</h3><div class="small mute mt8">${esc(S.program.run.note || '')}</div></div>` : ''}
+      <button class="btn block mt16" data-act="run-man">${ic('plus')} Noter une course (Nike Run Club…)</button>
+      <button class="gobtn" data-act="run-go" style="width:150px;height:150px;font-size:26px;margin:28px auto 14px">START</button>
+      <div class="center mute small">GPS dans l'appli : uniquement écran allumé.<br>Pour courir écran verrouillé, garde Nike Run Club et note la course ici.</div>
       <h2>Mes courses</h2>
       ${runs.length ? `<div class="list">${runs.map((x) => `<div class="li" data-act="nav" data-to="rundetail/${x.id}">
         <div class="grow"><div class="row between"><h3>${fmt(x.dist / 1000, 2)} km</h3><span class="tnum">${A.dur(x.time)}</span></div>
-        <div class="mute small">${A.dateFR(x.start, { weekday: 'short', day: 'numeric', month: 'short' })} · ${paceStr(x.time / (x.dist / 1000))} /km</div></div>
+        <div class="mute small">${A.dateFR(x.start, { weekday: 'short', day: 'numeric', month: 'short' })} · ${paceStr(x.time / (x.dist / 1000))} /km${x.hr ? ` · ${x.hr} bpm` : ''}</div></div>
         <span class="chev">${ic('chev')}</span></div>`).join('')}</div>` : '<div class="card empty">Aucune course enregistrée.</div>'}`;
   });
 
@@ -140,8 +142,9 @@
 
   async function countdown(n = 3) {
     const el = $('#countdown'); el.classList.add('show');
+    el.innerHTML = '<span style="font-size:64px">Prêt ?</span>'; A.speak('Prêt ?'); await new Promise((r) => setTimeout(r, 1200));
     for (let i = n; i > 0; i--) { el.innerHTML = `<span>${i}</span>`; A.tick(); A.speak(String(i)); await new Promise((r) => setTimeout(r, 1000)); }
-    el.innerHTML = '<span style="font-size:120px">GO</span>'; A.go();
+    el.innerHTML = '<span style="font-size:120px">GO</span>'; A.go(); A.speak('Top');
     await new Promise((r) => setTimeout(r, 600));
     el.classList.remove('show');
   }
@@ -183,9 +186,31 @@
         <div class="card stat" style="margin-top:0"><div class="v">${paceStr(pace)}</div><div class="l">Allure moy.</div></div>
         <div class="card stat" style="margin-top:0"><div class="v">${fmt((x.dist / 1000) / (x.time / 3600), 1)}</div><div class="l">km/h</div></div>
       </div>
-      <div class="mt16">${traceSvg(x.pts)}</div>
+      ${x.pts && x.pts.length ? `<div class="mt16">${traceSvg(x.pts)}</div>` : ''}
+      ${pace < 345 && x.dist > 3000 ? `<div class="card mt16 small"><b>Zone 2 ?</b> <span class="mute">À ${paceStr(pace)}/km tu es sans doute au-dessus. Pour l'endurance de fond, vise plutôt 6'00–6'40/km, en pouvant parler en phrases.</span></div>` : ''}
       ${x.splits.length ? `<h2>Splits</h2><div class="list">${x.splits.map((s, i) => `<div class="li"><b style="width:44px">km ${i + 1}</b>
         <div class="grow"><div class="bar"><i style="width:${Math.round((best / s) * 100)}%"></i></div></div><span class="tnum" style="width:60px;text-align:right">${paceStr(s)}</span></div>`).join('')}</div>` : ''}`;
+  });
+  A.act({
+    'run-man': () => {
+      A.sheet(`<h3>Noter une course</h3>
+        <label class="f">Date</label><input type="date" id="rm-d" value="${A.dayKey()}" max="${A.dayKey()}">
+        <div class="grid2"><div><label class="f">Distance (km)</label><input id="rm-k" inputmode="decimal" placeholder="5,02"></div>
+          <div><label class="f">Durée (min:s)</label><input id="rm-t" inputmode="numeric" placeholder="27:10"></div></div>
+        <div class="grid2"><div><label class="f">FC moyenne</label><input id="rm-h" inputmode="numeric" placeholder="facultatif"></div>
+          <div><label class="f">Ressenti</label><select id="rm-f"><option value="">—</option><option>facile, je pouvais parler</option><option>moyen</option><option>dur</option></select></div></div>
+        <button class="btn block mt16" data-act="rm-ok">Enregistrer</button>`);
+    },
+    'rm-ok': () => {
+      const km = parseFloat(($('#rm-k').value || '').replace(',', '.'));
+      const p = ($('#rm-t').value || '').split(/[:'h ]/).map(Number).filter((x) => !isNaN(x));
+      const sec = p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p.length === 2 ? p[0] * 60 + p[1] : (p[0] || 0) * 60;
+      if (!km || !sec) { A.toast('Distance et durée requises'); return; }
+      const start = new Date($('#rm-d').value + 'T18:00').getTime();
+      S.runs.push({ id: A.uid(), start, end: start + sec * 1000, time: sec, dist: km * 1000, splits: [], pts: [], src: 'manuel', hr: +$('#rm-h').value || null, feel: $('#rm-f').value || null });
+      S.runs.sort((a, b) => a.start - b.start); A.save(); A.closeSheet(); A.render(true);
+      A.toast(`${fmt(km, 2)} km · ${paceStr(sec / km)}/km`);
+    },
   });
   A.act({ 'run-del': async (el) => { if (await A.confirmBox('Supprimer cette course ?', 'Supprimer')) { S.runs.splice(S.runs.findIndex((r) => r.id === el.dataset.id), 1); A.save(); A.nav('run'); } } });
 

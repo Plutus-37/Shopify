@@ -2,7 +2,7 @@
 (function () {
   const A = App, S = A.S, { esc, ic, fmt, $ } = A;
 
-  // ---------- IA ----------
+  // ---------- Appels Claude ----------
   let sdk = null;
   async function client() {
     const key = S.settings.apiKey.trim();
@@ -33,13 +33,14 @@
 
   const FOOD_SCHEMA = {
     type: 'object', additionalProperties: false,
-    required: ['meal_name', 'items', 'confidence', 'notes'],
+    required: ['meal_name', 'items', 'confidence', 'notes', 'score', 'verdict', 'good', 'improve'],
     properties: {
       meal_name: { type: 'string' },
       items: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['name', 'grams', 'kcal', 'protein', 'carbs', 'fat'],
         properties: { name: { type: 'string' }, grams: { type: 'number' }, kcal: { type: 'number' }, protein: { type: 'number' }, carbs: { type: 'number' }, fat: { type: 'number' } } } },
       confidence: { type: 'string', enum: ['faible', 'moyenne', 'haute'] },
       notes: { type: 'string' },
+      score: { type: 'integer' }, verdict: { type: 'string' }, good: { type: 'string' }, improve: { type: 'string' },
     },
   };
   const FOOD_SYS = `Tu es diététicien-nutritionniste. Tu estimes les calories et macronutriments d'un repas à partir d'une photo et/ou d'une description, pour un utilisateur sportif français qui veut des chiffres réalistes, pas optimistes.
@@ -50,12 +51,20 @@ Méthode :
 4. La description de l'utilisateur prime sur la photo. Si un poids, une marque ou une quantité est donné, utilise-le exactement.
 5. Noms courts en français. Chiffres arrondis (kcal à l'unité, macros à 1 g).
 6. notes : en 1-2 phrases, ce qui est le plus incertain et la question précise qui améliorerait l'estimation (ex : « quelle quantité d'huile ? »).
-7. confidence : haute si poids connus ou aliments emballés standards, faible si portion difficile à juger.`;
+7. confidence : haute si poids connus ou aliments emballés standards, faible si portion difficile à juger.
+JUGEMENT DU REPAS (honnête, sans flatterie ni moralisme) :
+- score : 0 à 10, par rapport à SON objectif (prise de masse sèche, sport hybride muscu + course) : protéines du repas, apport énergétique suffisant, qualité (légumes/fruits, féculents, gras raisonnables, ultra-transformé).
+- verdict : une phrase directe (ex : « Correct mais trop léger en protéines pour ton objectif »).
+- good : ce qui est bien, en une phrase courte.
+- improve : l'ajustement le plus utile et RÉALISTE. Il mange souvent au self de l'internat et subit le menu : propose ce qu'il peut faire avec ce qui est servi ou un ajout simple (resservir du féculent, prendre le laitage, ajouter oeufs/fromage blanc/pain/fruit, etc.), pas une recette idéale.`;
 
   async function analyzeFood(img, text) {
     const content = [];
     if (img) content.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: img } });
-    content.push({ type: 'text', text: text ? `Description de l'utilisateur : ${text}` : 'Analyse ce repas.' });
+    const G = S.settings.goals, pf = S.profile || {}, t = dayTotal(A.dayKey());
+    content.push({ type: 'text', text: `Profil : homme ${pf.height || '?'} cm, ${S.weights.length ? S.weights[S.weights.length - 1].kg + ' kg' : ''}. Objectif : ${pf.goal || 'prise de muscle'}. Contexte : ${pf.context || ''}
+Objectif journalier : ${G.kcal} kcal, ${G.p} g de protéines. Déjà mangé aujourd'hui avant ce repas : ${Math.round(t.kcal)} kcal, ${Math.round(t.p)} g de protéines.
+${text ? `Description de l'utilisateur : ${text}` : 'Analyse ce repas.'}` });
     return ask({ system: FOOD_SYS, content, schema: FOOD_SCHEMA });
   }
 
@@ -133,7 +142,7 @@ ${cat}`;
         return `<div class="row between"><h2>${l}</h2><span class="mute tnum">${fmt(st)} kcal</span></div><div class="list">${list.map((m) => {
           const s = sum(m.items);
           return `<div class="li" data-act="fd-open" data-id="${m.id}"><div class="thumb">${m.thumb ? `<img src="${m.thumb}">` : ic('food')}</div>
-          <div class="grow"><h3 class="ellipsis">${esc(m.name)}</h3><div class="mute small tnum">${fmt(s.kcal)} kcal · P ${fmt(s.p)} · G ${fmt(s.c)} · L ${fmt(s.f)}</div></div></div>`;
+          <div class="grow"><h3 class="ellipsis">${esc(m.name)}</h3><div class="mute small tnum">${fmt(s.kcal)} kcal · P ${fmt(s.p)} · G ${fmt(s.c)} · L ${fmt(s.f)}</div></div>${m.eval ? `<span class="score ${m.eval.score < 5 ? 'lo' : ''}">${m.eval.score}</span>` : ''}</div>`;
         }).join('')}</div>`;
       }).join('')}
       ${ms.length ? '' : '<div class="card empty mt16">Rien de noté ce jour-là.<br><span class="small">Prends une photo de ton assiette ou décris ce que tu as mangé.</span></div>'}
@@ -156,7 +165,7 @@ ${cat}`;
       <input type="file" accept="image/*" capture="environment" id="fd-file" data-ch="fd-file" style="display:none">
       <label class="f">Ce que tu as mangé (optionnel mais ça aide beaucoup)</label>
       <textarea id="fd-text" placeholder="Ex : 200 g de riz cuit, 1 blanc de poulet grillé, 1 c. à soupe d'huile d'olive, sauce soja">${esc(D.text || '')}</textarea>
-      <button class="btn block mt8" data-act="fd-analyze" id="fd-an">${ic('sparkle')} Analyser avec l'IA</button>
+      <button class="btn block mt8" data-act="fd-analyze" id="fd-an">Analyser le repas</button>
       <div id="fd-res">${D.items.length ? resHtml() : ''}</div>
       <div class="row mt8"><button class="btn sm ghost" data-act="fd-item-add">${ic('plus')} Ligne manuelle</button></div>
       <label class="f">Repas</label>
@@ -166,7 +175,10 @@ ${cat}`;
   }
   function resHtml() {
     const s = sum(D.items);
-    return `<div class="card mt16" style="padding:12px 14px">
+    const E = D.eval;
+    return `${E ? `<div class="card mt16 ${E.score < 5 ? 'lo' : ''}" style="padding:12px 14px"><div class="row between"><b>${esc(E.verdict)}</b><span class="score ${E.score < 5 ? 'lo' : ''}">${E.score}/10</span></div>
+      <div class="small mt8"><span class="mute">Bien :</span> ${esc(E.good)}</div><div class="small mt8"><span class="mute">À ajuster :</span> ${esc(E.improve)}</div></div>` : ''}
+      <div class="card mt16" style="padding:12px 14px">
       ${D.conf ? `<div class="row between small"><span class="mute">Fiabilité : <b style="color:#fff">${esc(D.conf)}</b></span></div>` : ''}
       ${D.notes ? `<div class="small mute mt8">${esc(D.notes)}</div>` : ''}
       <div class="mt8">${D.items.map((it, i) => `<div class="food-item">
@@ -196,7 +208,7 @@ ${cat}`;
       const f = el.files[0]; if (!f) return; keepText();
       try {
         const img = await loadImg(f);
-        D.photo = toJpeg(img, 900, 0.72); // envoyé à l'IA
+        D.photo = toJpeg(img, 900, 0.72); // envoyé pour l'analyse
         D.thumb = toJpeg(img, 160, 0.6); // stocké
         draftSheet();
       } catch (e) { A.toast('Image illisible'); }
@@ -209,8 +221,9 @@ ${cat}`;
         const r = await analyzeFood(D.photo ? D.photo.split(',')[1] : null, D.text.trim());
         D.items = r.items.map((i) => ({ ...i, base: { g: i.grams, kcal: i.kcal, protein: i.protein, carbs: i.carbs, fat: i.fat } }));
         D.conf = r.confidence; D.notes = r.notes; if (!D.name) D.name = r.meal_name;
+        D.eval = { score: r.score, verdict: r.verdict, good: r.good, improve: r.improve };
         draftSheet();
-      } catch (e) { A.toast(e.message, 4000); b.disabled = false; b.innerHTML = `${ic('sparkle')} Analyser avec l'IA`; }
+      } catch (e) { A.toast(e.message, 4000); b.disabled = false; b.textContent = 'Analyser le repas'; }
     },
     'fd-ig': (el) => {
       const it = D.items[+el.dataset.i], g = parseFloat(el.value.replace(',', '.')) || 0;
@@ -240,7 +253,7 @@ ${cat}`;
     'fd-meal': (el) => { keepText(); D.meal = el.dataset.k; draftSheet(); },
     'fd-save': () => {
       keepText();
-      const m = { id: D.id || A.uid(), ts: D.ts, meal: D.meal, name: D.name || D.items.map((i) => i.name).slice(0, 3).join(', '), items: D.items.map(({ base, ...i }) => ({ ...i, kcal: Math.round(i.kcal), protein: Math.round(i.protein), carbs: Math.round(i.carbs), fat: Math.round(i.fat) })), thumb: D.thumb || null, text: D.text };
+      const m = { id: D.id || A.uid(), ts: D.ts, meal: D.meal, name: D.name || D.items.map((i) => i.name).slice(0, 3).join(', '), items: D.items.map(({ base, ...i }) => ({ ...i, kcal: Math.round(i.kcal), protein: Math.round(i.protein), carbs: Math.round(i.carbs), fat: Math.round(i.fat) })), thumb: D.thumb || null, text: D.text, eval: D.eval || null };
       const k = S.meals.findIndex((x) => x.id === m.id);
       if (k >= 0) S.meals[k] = m; else S.meals.push(m);
       A.save(); A.closeSheet(); A.render(true); A.toast(`${fmt(sum(m.items).kcal)} kcal ajoutées`);
