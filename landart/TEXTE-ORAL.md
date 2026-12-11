@@ -6,7 +6,7 @@ Ordre des écrans : 01 → 02 → 03 → 04 → 05 → 06.
 ---
 
 ## Accueil (Liham, 30 s)
-*À l'écran : la Terre, le robot assis dessus, les 6 écrans qui tournent.*
+*À l'écran : la Terre, le mannequin assis dessus, les 6 écrans qui tournent.*
 
 « Bonjour. Notre sujet, c'est le Land Art. Voici notre guide : un mannequin en bois d’atelier d’arts plastiques, oublié dehors, que la mousse et les fougères ont adopté. Autour de la Terre, il y a six écrans : un pour le Land Art, quatre pour les artistes, un pour nous. »
 
