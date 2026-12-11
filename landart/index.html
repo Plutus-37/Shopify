@@ -46,7 +46,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 #orbit{position:absolute;left:50%;top:50%;width:0;height:0;will-change:transform}
 #globe{position:absolute;z-index:100;pointer-events:none}
 #sitter{position:absolute;z-index:101;pointer-events:none;filter:drop-shadow(0 18px 24px rgba(0,0,0,.5))}
-#sitter img{width:100%;animation:breathe 4s ease-in-out infinite}
+#sitter img{width:100%;display:block}
 @keyframes breathe{50%{transform:translateY(-4px) rotate(.6deg)}}
 .card{position:absolute;left:0;top:0;width:300px;height:188px;margin:-94px 0 0 -150px;border-radius:12px;overflow:hidden;background:#0d100f;border:1px solid rgba(255,255,255,.28);box-shadow:0 0 0 1px rgba(52,193,101,.0),0 0 32px rgba(120,200,160,.16),0 24px 50px rgba(0,0,0,.55);cursor:pointer;transform-origin:50% 50%;will-change:transform}
 .card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.82;transition:opacity .3s,transform .6s}
@@ -134,12 +134,20 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 .strip figure{flex:0 0 auto;width:min(420px,78vw);margin:0;scroll-snap-align:start}
 .strip img{width:100%;height:290px;object-fit:cover;border-radius:3px}
 
-.tech{background:var(--ink);color:var(--white);border-radius:6px;padding:46px 48px;margin:64px 0 0;display:grid;grid-template-columns:auto 1fr;gap:36px;align-items:center;position:relative;overflow:hidden}
+.tech{background:var(--ink);color:var(--white);border-radius:6px;padding:22px 28px;margin:48px 0 0;display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;position:relative;overflow:hidden;max-width:760px}
 .tech::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.035) 0 1px,transparent 1px 4px);pointer-events:none}
-.tech .x{font-weight:700;font-size:clamp(70px,9vw,140px);letter-spacing:-.07em;line-height:.8;color:var(--green)}
-.tech .mono{color:var(--green);display:block;margin-bottom:12px}
-.tech p{font-size:clamp(20px,1.9vw,27px);line-height:1.32;letter-spacing:-.02em;max-width:34em}
+.tech .x{font-weight:700;font-size:56px;letter-spacing:-.07em;line-height:.8;color:var(--green)}
+.tech .mono{color:var(--green);display:block;margin-bottom:6px;font-size:11px}
+.tech p{font-size:17px;line-height:1.32;letter-spacing:-.02em;max-width:34em}
 .tech p b{color:var(--green)}
+.fiche{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:8px 0 0;border-top:2px solid var(--ink)}
+.fiche div{padding:18px 18px 18px 0;border-right:1px solid rgba(21,24,23,.15)}
+.fiche div+div{padding-left:18px}.fiche div:last-child{border-right:0}
+.fiche span{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--green-d);margin-bottom:8px}
+.fiche b{font-size:17px;line-height:1.3;letter-spacing:-.01em;font-weight:700}
+.long{font-size:clamp(18px,1.5vw,21px);line-height:1.5;max-width:44em;margin:44px 0 0;color:#2a302e}
+.long b{color:var(--ink)}
+@media(max-width:700px){.fiche{grid-template-columns:1fr 1fr}.fiche div{border-right:0;padding-left:0!important}}
 .q{background:var(--green);color:var(--ink);border-radius:6px;padding:46px 48px;margin:18px 0 0}
 .q .mono{display:block;margin-bottom:16px}
 .q h2{font-weight:700;font-size:clamp(32px,4.1vw,62px);letter-spacing:-.045em;line-height:1.02;max-width:20em}
@@ -207,7 +215,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
   <div id="stage">
     <div id="orbit">
       <canvas id="globe" aria-hidden="true"></canvas>
-      <div id="sitter"><img src="img/robot-assis.webp" alt="La mascotte, un petit robot couvert de mousse, assis sur la planète."></div>
+      <div id="sitter"><img src="img/robot-pose.webp" alt="La mascotte, un vieux robot couvert de mousse, assis sur une butte d’herbe au sommet de la planète."></div>
     </div>
   </div>
   <div id="hint" aria-hidden="true">
@@ -242,6 +250,9 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
         <figure class="rv"><img src="img/gold-bergerie.jpg" alt="Un enclos de pierres sèches au pied d’une colline."><h3>Avec le lieu</h3><p>Pierres, branches, feuilles, terre, glace : tout vient d’ici.</p><p class="cap">Goldsworthy, <i>Sheepfolds</i>. Photo : SideLong, CC BY 2.0.</p></figure>
         <figure class="rv"><img src="img/nils-habitat.jpg" alt="Une photo exposée en forêt montre un disque de branches suspendu entre les arbres."><h3>Éphémère</h3><p>La pluie et le temps finissent le travail. La photo garde la trace.</p><p class="cap">Nils-Udo, <i>Habitat</i>, détruite. Photo : Ilion, CC BY-SA 3.0.</p></figure>
       </div>
+      <p class="long rv">Tout commence aux <b>États-Unis vers 1968</b> : des artistes partent dans le désert avec des pelleteuses et creusent, déplacent, entassent la terre. On parle d’<i>Earthworks</i>. En 1970, Robert Smithson construit <b><i>Spiral Jetty</i></b>, une spirale de rochers de 457 m dans le Grand Lac Salé (Utah). Au même moment en <b>Europe</b>, le mouvement prend une forme plus discrète et poétique : on marche, on cueille, on assemble à la main.</p>
+      <p class="long rv">L’idée commune : <b>l’art n’a pas besoin d’un musée</b>. Le paysage devient à la fois l’atelier, le matériau et le lieu d’exposition. Beaucoup d’œuvres ne se vendent pas et ne se transportent pas : pour les voir, il faut y aller, ou regarder la photo. Voici quatre artistes, quatre gestes.</p>
+      <div class="fiche rv"><div><span>Naissance</span><b>fin des années 1960</b></div><div><span>Où</span><b>déserts, forêts, plages, champs</b></div><div><span>Matériaux</span><b>pierre, terre, bois, feuilles, glace, eau</b></div><div><span>Ce qui reste</span><b>la photo, le récit, parfois l’œuvre</b></div></div>
       <div class="gestes rv">
         <button type="button" data-go="long"><b>Marcher</b><span>Richard Long · 1967</span></button>
         <button type="button" data-go="nils"><b>Planter</b><span>Nils-Udo · 1972</span></button>
@@ -275,6 +286,8 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
         <div class="rv"><h3>L’œuvre culte</h3><p>En 1967, à 22 ans, il fait des allers-retours dans un pré jusqu’à ce que l’herbe couchée dessine une ligne : <b><i>A Line Made by Walking</i></b>. Une photo, et il repart.</p></div>
         <div class="rv"><h3>Sa signature</h3><p>Depuis, il marche partout : Sahara, Andes, Himalaya. Sur sa route, il laisse <b>deux formes seulement : la ligne et le cercle</b>.</p></div>
       </div>
+      <p class="long rv">Pour Richard Long, <b>la marche elle-même est l’œuvre</b>. Certaines marches durent des jours ; il en rapporte une photo, une carte annotée ou un simple texte (« une marche de 10 jours en ligne droite… »). Quand il expose en musée, il rapporte des pierres et les dispose au sol en cercles ou en lignes, ou il peint directement sur le mur avec ses mains et de la <b>boue de rivière</b>. Il ne transforme presque rien : il déplace, il aligne, il laisse une trace légère que le temps efface.</p>
+      <div class="fiche rv"><div><span>Né</span><b>1945, Bristol (Royaume-Uni)</b></div><div><span>Œuvre clé</span><b><i>A Line Made by Walking</i>, 1967</b></div><div><span>Matériaux</span><b>ses pas, pierres, boue, bois</b></div><div><span>Reconnaissance</span><b>Turner Prize 1989</b></div></div>
       <div class="strip rv">
         <figure><img src="img/long-lune.jpg" alt="Un grand cercle d’ardoises sur la pelouse devant un château."><p class="cap"><i>Full Moon Circle</i>, Houghton Hall. Photo : mira66, CC BY 2.0.</p></figure>
         <figure><img src="img/long-braga.jpg" alt="Un anneau de pierres rouges dressées dans l’herbe d’un parc."><p class="cap"><i>Braga Circle</i>, 1999, Alcobendas. Photo : Zarateman.</p></figure>
@@ -309,6 +322,8 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
         <div class="rv"><h3>Le déclic</h3><p>Peintre à Paris pendant dix ans, il arrête en 1972. Sa phrase : <b>« Dessiner avec des fleurs. Peindre avec des nuages. »</b></p></div>
         <div class="rv"><h3>Le Nid</h3><p>En 1978, il construit <b><i>Le Nid</i></b> : terre, pierres et bouleaux, assez grand pour qu’un humain s’y couche. Ses photos sont protégées : cherchez-le.</p></div>
       </div>
+      <p class="long rv">Nils-Udo travaille <b>avec</b> la nature, jamais contre elle. Il plante des arbres, pose des pétales sur l’eau, aligne des baies rouges sur une feuille, construit des nids géants avec des branches et de la terre. Il choisit la saison, l’heure, la lumière, puis il prend <b>une seule photographie</b>, en grand format, très soignée. Après, il laisse la nature reprendre son œuvre : les fleurs fanent, l’eau emporte tout, les arbres plantés continuent de pousser. Il appelle ça une installation « dans » la nature, pas « sur » la nature.</p>
+      <div class="fiche rv"><div><span>Né</span><b>1937, Bavière (Allemagne)</b></div><div><span>Avant</span><b>peintre à Paris</b></div><div><span>Œuvre clé</span><b><i>Le Nid</i>, 1978</b></div><div><span>Matériaux</span><b>fleurs, baies, feuilles, eau, arbres vivants</b></div></div>
       <div class="strip rv">
         <figure><img src="img/nils-habitat.jpg" alt="Une photo exposée en forêt montre un disque de branches suspendu entre les arbres."><p class="cap"><i>Habitat</i>, détruite par vandalisme. Photo : Ilion, CC BY-SA 3.0.</p></figure>
       </div>
@@ -341,6 +356,8 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
         <div class="rv"><h3>À mains nues</h3><p>Une épine sert d’agrafe, l’eau gelée sert de soudure. Il range des feuilles du jaune au rouge, il soude des glaçons avant l’aube. <b>À midi, tout a fondu.</b></p></div>
         <div class="rv"><h3>Et pour durer</h3><p>Il bâtit aussi des murs de pierre sèche qui serpentent entre les arbres. En France : le parcours <b>Refuges d’Art</b>, autour de Digne-les-Bains.</p></div>
       </div>
+      <p class="long rv">Goldsworthy travaille presque toujours <b>à mains nues</b> et avec ce qu’il trouve sur place. Il dit qu’il veut comprendre un lieu en le touchant : la glace, la pierre, la feuille ont chacune leurs règles. Beaucoup de ses œuvres s’effondrent pendant la construction ; il recommence. Ses <b>cairns</b> (des œufs de pierre empilée) se retrouvent partout dans le monde, parfois au bord de la mer, où la marée les recouvre. Le film <b><i>Rivers and Tides</i></b> (2001) le montre au travail : c’est la meilleure façon de comprendre sa patience.</p>
+      <div class="fiche rv"><div><span>Né</span><b>1956, Cheshire (Royaume-Uni)</b></div><div><span>Vit</span><b>en Écosse, à Penpont</b></div><div><span>Œuvre clé</span><b>ses cairns de pierre sèche</b></div><div><span>À voir</span><b><i>Rivers and Tides</i>, 2001</b></div></div>
       <div class="strip rv">
         <figure><img src="img/gold-mur.jpg" alt="Un mur de pierres sèches au bord d’un étang gelé, dans un bois enneigé."><p class="cap"><i>Storm King Wall</i>, État de New York. Photo : Becky Stern, CC BY-SA 2.0.</p></figure>
         <figure><img src="img/gold-argile.jpg" alt="Un plafond de branches recouvert d’argile craquelée."><p class="cap"><i>Tree Fall</i>, 2013, San Francisco. Photo : Akos Kokai, CC BY 2.0.</p></figure>
@@ -364,11 +381,11 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
         </div>
         <figure class="portrait"><div class="ph"><img src="img/heizer-detail.jpg" alt="Gros plan sur la paroi d’un énorme rocher gris sous un ciel bleu nuit." style="filter:none"><p>Détail de <i>Levitated Mass</i>. Photo : Leviclancy, CC BY-SA 4.0</p></div><span class="tape"></span></figure>
         <img class="guide" src="img/robot-montre.webp" alt="">
-        <p class="say"><svg aria-hidden="true" preserveAspectRatio="none"><use href="#paper"/></svg><small>Le robot</small>Un caillou de 300 tonnes au-dessus de ta tête. Minimaliste, oui. Rassurant, moins.</p>
+        <p class="say"><svg aria-hidden="true" preserveAspectRatio="none"><use href="#paper"/></svg><small>Le robot</small>Un caillou de 340 tonnes au-dessus de ta tête. Minimaliste, oui. Rassurant, moins.</p>
       </section>
       <div class="big rv">
         <img src="img/heizer-masse.jpg" alt="Un énorme rocher posé au-dessus d’une longue tranchée de béton dans laquelle on peut marcher.">
-        <div class="anno" style="left:58%;top:8%;width:15%"><svg viewBox="0 0 160 90"><path d="M150 70 C120 66 80 54 36 26" fill="none" stroke="#e3251b" stroke-width="12" stroke-linecap="round"/><path d="M8 8 L48 14 L26 44 Z" fill="#e3251b"/></svg><b style="left:86%;top:76%">≈ 300 tonnes</b></div>
+        <div class="anno" style="left:58%;top:8%;width:15%"><svg viewBox="0 0 160 90"><path d="M150 70 C120 66 80 54 36 26" fill="none" stroke="#e3251b" stroke-width="12" stroke-linecap="round"/><path d="M8 8 L48 14 L26 44 Z" fill="#e3251b"/></svg><b style="left:86%;top:76%">≈ 340 tonnes</b></div>
         <div class="anno" style="left:16%;top:62%;width:14%"><svg viewBox="0 0 160 90"><path d="M10 70 C40 66 80 54 124 26" fill="none" stroke="#e3251b" stroke-width="12" stroke-linecap="round"/><path d="M152 8 L112 14 L134 44 Z" fill="#e3251b"/></svg><b style="left:-40%;top:84%">vous passez ici</b></div>
       </div>
       <p class="cap"><i>Levitated Mass</i>, 2012, LACMA, Los Angeles. Photo : Carol M. Highsmith, Library of Congress, domaine public.</p>
@@ -376,6 +393,8 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
         <div class="rv"><h3>Pourquoi lui</h3><p>Le plus minimaliste de tous : <b>une pierre, une tranchée, rien d’autre</b>. Dès 1969, il creuse <i>Double Negative</i>, une entaille de 450 m dans le désert du Nevada.</p></div>
         <div class="rv"><h3>Le rocher</h3><p>En 2012, un bloc de granit traverse la région de Los Angeles sur un convoi géant : <b>environ 170 km en 11 nuits</b>. On marche dessous, dans une rampe de béton.</p></div>
       </div>
+      <p class="long rv">Heizer est l’opposé de Goldsworthy : <b>pas de fleurs, pas de délicatesse, de la masse</b>. Il fait partie des pionniers américains des <i>Earthworks</i>. Pour <i>Double Negative</i>, environ 240 000 tonnes de roche ont été déplacées. Pendant plus de cinquante ans, il a construit <b><i>City</i></b>, une sculpture grande comme une ville dans le désert du Nevada, ouverte au public en 2022, quelques visiteurs à la fois. Ce qu’on aime chez lui : avec presque rien (une pierre, un creux), il oblige à sentir le poids, l’échelle, et sa propre petite taille.</p>
+      <div class="fiche rv"><div><span>Né</span><b>1944, Berkeley (États-Unis)</b></div><div><span>Œuvre clé</span><b><i>Levitated Mass</i>, 2012</b></div><div><span>Le rocher</span><b>≈ 340 tonnes de granit</b></div><div><span>Style</span><b>minimaliste, monumental</b></div></div>
       <div class="strip rv">
         <figure><img src="img/heizer-allee.jpg" alt="Une longue rampe de béton mène vers le rocher, bordée de palmiers."><p class="cap">La rampe, LACMA. Photo : Leviclancy, CC BY-SA 4.0.</p></figure>
       </div>
@@ -390,11 +409,14 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
     <div class="wrap">
       <section class="hero" style="min-height:auto;grid-template-columns:1fr;padding-bottom:0">
         <p class="mono eyebrow">06 · Pourquoi on a aimé ce projet</p>
-        <h1 class="name">Nature<br><span style="color:var(--green)">×</span> écrans.</h1>
-        <p class="manifesto rv">On a grandi avec des écrans. Le Land Art fait l’inverse : <em>pas de pixel, pas de batterie, juste le paysage.</em></p>
+        <h1 class="name">Pourquoi<br><span style="color:var(--green)">on a aimé.</span></h1>
+        <p class="manifesto rv">Parce que c’est de l’art <em>que tout le monde peut comprendre, et presque refaire.</em></p>
       </section>
       <div class="cols">
-        <div class="rv"><h3>Le paradoxe</h3><p>Sans la photo, on ne connaîtrait <b>aucune</b> de ces œuvres : elles ont fondu, pourri ou disparu. La technologie est ce qui les garde en vie.</p></div>
+        <div class="rv"><h3>Simple et fort</h3><p>Une ligne dans l’herbe, un cercle de pierres, un nid : pas besoin d’explication compliquée. <b>On comprend tout de suite, et ça reste en tête.</b></p></div>
+        <div class="rv"><h3>Ça change le regard</h3><p>Depuis ce projet, une pile de cailloux au bord d’un chemin ou des feuilles rangées par couleur, <b>on les regarde autrement</b>. Le paysage devient un atelier.</p></div>
+        <div class="rv"><h3>Le temps</h3><p>Ces œuvres changent avec les saisons, puis disparaissent. <b>Ce n’est pas grave</b> : ça fait partie de l’œuvre.</p></div>
+        <div class="rv"><h3>Et les écrans ?</h3><p>Petit clin d’œil : ces œuvres éphémères, on les connaît… grâce aux photos. Sans elles, il n’en resterait rien.</p></div>
         <div class="rv"><h3>Notre robot</h3><p>Une machine que la mousse a recouverte. Ce qu’on pose dehors, <b>la nature finit toujours par le reprendre</b> : les œuvres comme les machines.</p></div>
       </div>
       <div class="dark-end rv">
@@ -450,7 +472,7 @@ document.documentElement.classList.add('js');
     var dpr=Math.min(2,devicePixelRatio||1);
     globe.width=G*dpr;globe.height=G*dpr;globe.style.width=G+'px';globe.style.height=G+'px';
     globe.style.left=(-G/2)+'px';globe.style.top=(-G/2+H*0.2)+'px';
-    var sw=G*0.34;sitter.style.width=sw+'px';sitter.style.left=(-sw/2)+'px';sitter.style.top=(-G/2+H*0.2+G*0.025-sw*SR*0.62)+'px';
+    var sw=G*0.44;sitter.style.width=sw+'px';sitter.style.left=(-sw/2)+'px';sitter.style.top=(-G/2+H*0.2+G*0.04+G*0.012-sw*SR*0.87)+'px';
     R={x:Math.min(W*0.42,G*0.92),y:G*0.17,cy:H*0.2};document.documentElement.style.setProperty('--fy',(R.cy+R.y)+'px');
     motes.width=W;motes.height=H;grain.width=W/3;grain.height=H/3;
   }
@@ -461,7 +483,9 @@ document.documentElement.classList.add('js');
   /* ----- globe en points ----- */
   var land=[],gctx=globe.getContext('2d');
   fetch('land.json').then(function(r){return r.json();}).then(function(d){
-    land=d.map(function(p){var la=p[0]*Math.PI/180,lo=p[1]*Math.PI/180;return [Math.cos(la),Math.sin(la),lo];});
+    land=d.map(function(p,i){var la=p[0]*Math.PI/180,lo=p[1]*Math.PI/180,h=(Math.sin(i*12.9898)*43758.5453)%1;h=h<0?-h:h;
+      var ab=Math.abs(p[0]),t=ab>62?-1:(h<0.16?(ab>40?0:1):(h<0.24?2:(h<0.28?3:(h<0.31?4:-1))));
+      return [Math.cos(la),Math.sin(la),lo,t,0.7+0.6*((h*7)%1)];});
   }).catch(function(){});
   var rot=0,tilt=-0.38;
   function drawGlobe(){
@@ -471,7 +495,7 @@ document.documentElement.classList.add('js');
     halo.addColorStop(0,'rgba(52,193,101,0.28)');halo.addColorStop(1,'rgba(52,193,101,0)');
     gctx.fillStyle=halo;gctx.beginPath();gctx.arc(cx,cy,r*1.09,0,7);gctx.fill();
     var body=gctx.createRadialGradient(cx-r*.35,cy-r*.4,r*.1,cx,cy,r);
-    body.addColorStop(0,'#26302d');body.addColorStop(1,'#0e1211');
+    body.addColorStop(0,'#1f3a3a');body.addColorStop(0.6,'#132424');body.addColorStop(1,'#0b1414');
     gctx.fillStyle=body;gctx.beginPath();gctx.arc(cx,cy,r,0,7);gctx.fill();
     var ct=Math.cos(tilt),st=Math.sin(tilt),dot=Math.max(1.6,s/240);
     for(var i=0;i<land.length;i++){
@@ -484,6 +508,48 @@ document.documentElement.classList.add('js');
     }
     gctx.strokeStyle='rgba(255,255,255,0.18)';gctx.lineWidth=Math.max(1,s/500);
     gctx.beginPath();gctx.arc(cx,cy,r,0,7);gctx.stroke();
+    // nature : arbres, herbes, rochers et fleurs sur les continents
+    var u=s/1000;
+    for(var i=0;i<land.length;i++){
+      var p=land[i];if(p[3]<0)continue;
+      var lo=p[2]+rot,x=p[0]*Math.sin(lo),z0=p[0]*Math.cos(lo),y0=p[1];
+      var y=y0*ct-z0*st,z=y0*st+z0*ct;
+      if(z<-0.02)continue;
+      var bx=cx+x*r,by=cy-y*r,ang=Math.atan2(-y,x)+Math.PI/2;
+      // près du bord : de profil, debout vers l'extérieur ; au centre : plus petits
+      var edge=z<0.35, k=(edge?1:0.55)*p[4]*u, fade=edge?1:Math.max(0.25,1-z);
+      if(!edge&&p[3]!==0&&p[3]!==4)continue;
+      gctx.save();gctx.translate(bx,by);gctx.rotate(edge?ang:0);gctx.globalAlpha=fade;
+      if(p[3]===0){ // sapin
+        gctx.fillStyle='#4a2f1d';gctx.fillRect(-2.2*k,-6*k,4.4*k,7*k);
+        gctx.fillStyle='#1f8a47';gctx.beginPath();gctx.moveTo(0,-38*k);gctx.lineTo(11*k,-6*k);gctx.lineTo(-11*k,-6*k);gctx.fill();
+        gctx.fillStyle='#2fb460';gctx.beginPath();gctx.moveTo(0,-38*k);gctx.lineTo(4*k,-14*k);gctx.lineTo(-8*k,-12*k);gctx.fill();
+      }else if(p[3]===1){ // arbre rond
+        gctx.fillStyle='#4a2f1d';gctx.fillRect(-2*k,-14*k,4*k,15*k);
+        gctx.fillStyle='#29a256';gctx.beginPath();gctx.arc(0,-22*k,11*k,0,7);gctx.fill();
+        gctx.fillStyle='#4fd07c';gctx.beginPath();gctx.arc(-4*k,-26*k,5*k,0,7);gctx.fill();
+      }else if(p[3]===2){ // touffe d'herbe
+        gctx.strokeStyle='#45c770';gctx.lineWidth=2.2*k;gctx.lineCap='round';gctx.beginPath();
+        gctx.moveTo(0,0);gctx.quadraticCurveTo(-2*k,-8*k,-7*k,-14*k);gctx.moveTo(0,0);gctx.lineTo(1*k,-17*k);gctx.moveTo(0,0);gctx.quadraticCurveTo(3*k,-8*k,8*k,-12*k);gctx.stroke();
+      }else if(p[3]===3){ // rocher
+        gctx.fillStyle='#8b9592';gctx.beginPath();gctx.ellipse(0,-3*k,9*k,7*k,0,Math.PI,0);gctx.fill();
+        gctx.fillStyle='#b9c2bf';gctx.beginPath();gctx.ellipse(-3*k,-6*k,3.5*k,2.2*k,0,0,7);gctx.fill();
+      }else{ // fleur
+        gctx.strokeStyle='#3aa35f';gctx.lineWidth=1.6*k;gctx.beginPath();gctx.moveTo(0,0);gctx.lineTo(0,-12*k);gctx.stroke();
+        gctx.fillStyle='#f2a7c3';gctx.beginPath();gctx.arc(0,-14*k,4*k,0,7);gctx.fill();
+        gctx.fillStyle='#fff3b0';gctx.beginPath();gctx.arc(0,-14*k,1.6*k,0,7);gctx.fill();
+      }
+      gctx.restore();
+    }
+    // nuages
+    gctx.globalAlpha=1;
+    for(var c=0;c<5;c++){
+      var lo=c*1.27+rot*1.35,la=[0.5,-0.25,0.85,0.1,-0.6][c],x=Math.cos(la)*Math.sin(lo),z0=Math.cos(la)*Math.cos(lo),y0=Math.sin(la);
+      var y=y0*ct-z0*st,z=y0*st+z0*ct;if(z<0.1)continue;
+      var cxp=cx+x*r*1.02,cyp=cy-y*r*1.02,w=r*0.16*z;
+      gctx.fillStyle='rgba(255,255,255,'+(0.10+0.22*z).toFixed(2)+')';
+      gctx.beginPath();gctx.ellipse(cxp,cyp,w,w*0.32,0,0,7);gctx.ellipse(cxp+w*0.35,cyp-w*0.18,w*0.5,w*0.3,0,0,7);gctx.ellipse(cxp-w*0.4,cyp-w*0.1,w*0.45,w*0.25,0,0,7);gctx.fill();
+    }
   }
 
   /* ----- poussières + grain de pellicule ----- */
