@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Land Art, orbite</title>
-<meta name="claude:search" content="Site d'exposé sur le Land Art : un robot couvert de mousse est assis sur une planète Terre en points verts, et six écrans tournent autour d'elle comme une orbite. On clique sur un écran pour ouvrir la page d'un artiste, Richard Long, Nils-Udo, Andy Goldsworthy ou Michael Heizer, avec photos réelles, lien avec la technologie d'aujourd'hui et question au public. Style minimal vert, blanc pur et gris très sombre, avec grain de pellicule, flèches rouges façon vignette YouTube et extinction d'écran cathodique à la fin.">
+<meta name="claude:search" content="Site d'exposé sur le Land Art : un mannequin d’atelier en bois, couvert de mousse, est assis sur une planète Terre en points verts, et six écrans tournent autour d'elle comme une orbite. On clique sur un écran pour ouvrir la page d'un artiste, Richard Long, Nils-Udo, Andy Goldsworthy ou Michael Heizer, avec photos réelles, lien avec la technologie d'aujourd'hui et question au public. Style minimal vert, blanc pur et gris très sombre, avec grain de pellicule, flèches rouges façon vignette YouTube et extinction d'écran cathodique à la fin.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -45,8 +45,9 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 #stage{position:absolute;inset:0;z-index:10}
 #orbit{position:absolute;left:50%;top:50%;width:0;height:0;will-change:transform}
 #globe{position:absolute;z-index:100;pointer-events:none}
-#sitter{position:absolute;z-index:101;pointer-events:none;filter:drop-shadow(0 18px 24px rgba(0,0,0,.5))}
+#sitter{position:absolute;z-index:101;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}
 #sitter img{width:100%;display:block}
+#sitter::before{content:"";position:absolute;left:8%;right:6%;bottom:2%;height:16%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),rgba(0,0,0,0));z-index:-1}
 @keyframes breathe{50%{transform:translateY(-4px) rotate(.6deg)}}
 .card{position:absolute;left:0;top:0;width:300px;height:188px;margin:-94px 0 0 -150px;border-radius:12px;overflow:hidden;background:#0d100f;border:1px solid rgba(255,255,255,.28);box-shadow:0 0 0 1px rgba(52,193,101,.0),0 0 32px rgba(120,200,160,.16),0 24px 50px rgba(0,0,0,.55);cursor:pointer;transform-origin:50% 50%;will-change:transform}
 .card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.82;transition:opacity .3s,transform .6s}
@@ -209,13 +210,13 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 <main id="home">
   <canvas id="motes" aria-hidden="true"></canvas>
   <div class="hud tl"><p class="logo">Land<span>.</span>Art</p><span class="mono">Arts plastiques · Groupe 2</span></div>
-  <p class="hud tr mono">4 artistes · 1 robot · 0 batterie</p>
+  <p class="hud tr mono">4 artistes · 1 mannequin · 0 batterie</p>
   <p class="hud bl mono" id="coords">lat 00.00 · lon 000.00</p>
   <p class="hud br mono">← → tourner · Entrée ouvrir</p>
   <div id="stage">
     <div id="orbit">
       <canvas id="globe" aria-hidden="true"></canvas>
-      <div id="sitter"><img src="img/robot-pose.webp" alt="La mascotte, un vieux robot couvert de mousse, assis sur une butte d’herbe au sommet de la planète."></div>
+      <div id="sitter"><img src="img/mannequin-assis.webp" alt="La mascotte, un mannequin d’atelier en bois couvert de mousse et de fougères, assis sur la planète."></div>
     </div>
   </div>
   <div id="hint" aria-hidden="true">
@@ -274,8 +275,8 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
           <p class="idline"><span>né en <b>1945</b>, Bristol</span><span>sculpteur <b>+ marcheur</b></span><span><b>Turner Prize</b> 1989</span></p>
         </div>
         <figure class="portrait"><div class="ph"><img src="img/long-portrait.jpg" alt="Portrait de Richard Long, cheveux blancs courts, veste marron."><p>Richard Long, 2013 · Photo : Pieter Delicaat, CC BY-SA 3.0</p></div><span class="tape"></span></figure>
-        <img class="guide" src="img/robot-montre.webp" alt="">
-        <p class="say"><svg aria-hidden="true" preserveAspectRatio="none"><use href="#paper"/></svg><small>Le robot</small>Son seul outil : ses pieds. Pas de batterie, pas de mise à jour.</p>
+        <img class="guide" src="img/mannequin-montre.webp" alt="">
+        <p class="say"><svg aria-hidden="true" preserveAspectRatio="none"><use href="#paper"/></svg><small>Le mannequin</small>Son seul outil : ses pieds. Moi, mes articulations grincent au bout de dix pas.</p>
       </section>
       <div class="big rv">
         <img src="img/long-ligne.jpg" alt="Une longue bande rectiligne de pierres grises sur une pente de gazon.">
@@ -310,8 +311,8 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
           <p class="idline"><span>né en <b>1937</b>, Bavière</span><span>ancien <b>peintre</b></span><span>motif : <b>le nid</b></span></p>
         </div>
         <figure class="portrait"><div class="ph"><img src="img/nils-portrait.jpg" alt="Portrait de Nils-Udo en veste verte devant ses tableaux." style="object-position:30% 50%"><p>Nils-Udo, 2011 · Photo : Michel Fischer, Wikimedia Commons</p></div><span class="tape"></span></figure>
-        <img class="guide" src="img/robot-montre.webp" alt="">
-        <p class="say"><svg aria-hidden="true" preserveAspectRatio="none"><use href="#paper"/></svg><small>Le robot</small>J’ai un nid sur la tête depuis trois ans. Je crois que je suis une œuvre de Nils-Udo.</p>
+        <img class="guide" src="img/mannequin-montre.webp" alt="">
+        <p class="say"><svg aria-hidden="true" preserveAspectRatio="none"><use href="#paper"/></svg><small>Le mannequin</small>J’ai des fougères sur la tête depuis trois ans. Je crois que je suis une œuvre de Nils-Udo.</p>
       </section>
       <div class="big rv">
         <img src="img/nils-pierre.jpg" alt="Un énorme rocher abrité sous un portique de troncs bruts dans une clairière de sapins.">
@@ -344,8 +345,8 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
           <p class="idline"><span>né en <b>1956</b>, Cheshire</span><span>vit en <b>Écosse</b></span><span><b>ni colle, ni clou</b></span></p>
         </div>
         <figure class="portrait"><div class="ph"><img src="img/gold-cairn.jpg" alt="Un cairn en forme d’œuf, fait de fines ardoises empilées, dans un sous-bois." style="filter:none"><p>Pas de portrait libre de droits : voici un de ses cairns (1997). Photo : GailLeenstra, CC BY-SA 3.0</p></div><span class="tape"></span></figure>
-        <img class="guide" src="img/robot-montre.webp" alt="">
-        <p class="say"><svg aria-hidden="true" preserveAspectRatio="none"><use href="#paper"/></svg><small>Le robot</small>Il construit des trucs qui fondent avant midi. Moi je rouille depuis quarante ans. Chacun son rythme.</p>
+        <img class="guide" src="img/mannequin-montre.webp" alt="">
+        <p class="say"><svg aria-hidden="true" preserveAspectRatio="none"><use href="#paper"/></svg><small>Le mannequin</small>Il construit des trucs qui fondent avant midi. Moi, la mousse me pousse dessus depuis quarante ans. Chacun son rythme.</p>
       </section>
       <div class="big rv">
         <img src="img/gold-woodline.jpg" alt="Une ligne sinueuse de troncs posés au sol entre de grands eucalyptus." style="max-height:86vh">
@@ -380,8 +381,8 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
           <p class="idline"><span>né en <b>1944</b>, Berkeley</span><span>le <b>minimalisme</b> XXL</span><span><b>une pierre, un vide</b></span></p>
         </div>
         <figure class="portrait"><div class="ph"><img src="img/heizer-detail.jpg" alt="Gros plan sur la paroi d’un énorme rocher gris sous un ciel bleu nuit." style="filter:none"><p>Détail de <i>Levitated Mass</i>. Photo : Leviclancy, CC BY-SA 4.0</p></div><span class="tape"></span></figure>
-        <img class="guide" src="img/robot-montre.webp" alt="">
-        <p class="say"><svg aria-hidden="true" preserveAspectRatio="none"><use href="#paper"/></svg><small>Le robot</small>Un caillou de 340 tonnes au-dessus de ta tête. Minimaliste, oui. Rassurant, moins.</p>
+        <img class="guide" src="img/mannequin-montre.webp" alt="">
+        <p class="say"><svg aria-hidden="true" preserveAspectRatio="none"><use href="#paper"/></svg><small>Le mannequin</small>Un caillou de 340 tonnes au-dessus de ta tête. Minimaliste, oui. Rassurant, moins.</p>
       </section>
       <div class="big rv">
         <img src="img/heizer-masse.jpg" alt="Un énorme rocher posé au-dessus d’une longue tranchée de béton dans laquelle on peut marcher.">
@@ -417,16 +418,16 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
         <div class="rv"><h3>Ça change le regard</h3><p>Depuis ce projet, une pile de cailloux au bord d’un chemin ou des feuilles rangées par couleur, <b>on les regarde autrement</b>. Le paysage devient un atelier.</p></div>
         <div class="rv"><h3>Le temps</h3><p>Ces œuvres changent avec les saisons, puis disparaissent. <b>Ce n’est pas grave</b> : ça fait partie de l’œuvre.</p></div>
         <div class="rv"><h3>Et les écrans ?</h3><p>Petit clin d’œil : ces œuvres éphémères, on les connaît… grâce aux photos. Sans elles, il n’en resterait rien.</p></div>
-        <div class="rv"><h3>Notre robot</h3><p>Une machine que la mousse a recouverte. Ce qu’on pose dehors, <b>la nature finit toujours par le reprendre</b> : les œuvres comme les machines.</p></div>
+        <div class="rv"><h3>Notre mascotte</h3><p>Le mannequin en bois de l’atelier d’arts plastiques, oublié dehors : la mousse et les fougères l’ont adopté. Ce qu’on pose dehors, <b>la nature finit toujours par le reprendre</b>.</p></div>
       </div>
       <div class="dark-end rv">
         <div>
           <p>On a fait tout ce site avec des écrans pour vous dire une seule chose.</p>
           <button class="power" id="power" type="button">⏻ Éteindre l’écran</button>
         </div>
-        <img src="img/robot-assis.webp" alt="Le robot moussu, assis, couvert de fleurs.">
+        <img src="img/mannequin-assis.webp" alt="Le mannequin en bois, assis, couvert de mousse.">
       </div>
-      <p class="src">Photographies : Wikimedia Commons. Richard Long : Pieter Delicaat, Wiki05, Rept0n1x (CC BY-SA 3.0), mira66 (CC BY 2.0), Zarateman. Nils-Udo : Michel Fischer, Markus Schweiss, Ilion (CC BY-SA 3.0). Andy Goldsworthy : GailLeenstra (CC BY-SA 3.0), Becky Stern, Leslie Barrie (CC BY-SA 2.0), Min Zhou, Akos Kokai, SideLong (CC BY 2.0). Michael Heizer : Carol M. Highsmith (Library of Congress, domaine public), Leviclancy (CC BY-SA 4.0). Carte du globe : NASA, domaine public. Le robot est un personnage original créé par IA pour cet exposé, seule image inventée du site.</p>
+      <p class="src">Photographies : Wikimedia Commons. Richard Long : Pieter Delicaat, Wiki05, Rept0n1x (CC BY-SA 3.0), mira66 (CC BY 2.0), Zarateman. Nils-Udo : Michel Fischer, Markus Schweiss, Ilion (CC BY-SA 3.0). Andy Goldsworthy : GailLeenstra (CC BY-SA 3.0), Becky Stern, Leslie Barrie (CC BY-SA 2.0), Min Zhou, Akos Kokai, SideLong (CC BY 2.0). Michael Heizer : Carol M. Highsmith (Library of Congress, domaine public), Leviclancy (CC BY-SA 4.0). Carte du globe : NASA, domaine public. Le mannequin est une image créée par IA pour cet exposé : c’est la seule image inventée du site.</p>
     </div>
   </article>
 </div>
@@ -472,7 +473,7 @@ document.documentElement.classList.add('js');
     var dpr=Math.min(2,devicePixelRatio||1);
     globe.width=G*dpr;globe.height=G*dpr;globe.style.width=G+'px';globe.style.height=G+'px';
     globe.style.left=(-G/2)+'px';globe.style.top=(-G/2+H*0.2)+'px';
-    var sw=G*0.44;sitter.style.width=sw+'px';sitter.style.left=(-sw/2)+'px';sitter.style.top=(-G/2+H*0.2+G*0.04+G*0.012-sw*SR*0.87)+'px';
+    var sw=G*0.38;sitter.style.width=sw+'px';sitter.style.left=(-sw/2)+'px';sitter.style.top=(-G/2+H*0.2+G*0.04-sw*SR*0.9)+'px';
     R={x:Math.min(W*0.42,G*0.92),y:G*0.17,cy:H*0.2};document.documentElement.style.setProperty('--fy',(R.cy+R.y)+'px');
     motes.width=W;motes.height=H;grain.width=W/3;grain.height=H/3;
   }
