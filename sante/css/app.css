@@ -346,3 +346,11 @@ html[data-theme=cosy] .bubble.them { background: var(--card); box-shadow: var(--
 html[data-theme=cosy] .map .m-n circle { fill: #fff; }
 html[data-theme=cosy] .seg { background: #fff; }
 .grid2 > .card, .grid2 > .tile, .grid2 > .bub { margin-top: 0 !important; }
+.fgroup { padding: 14px 14px 4px; }
+.fgroup .fact { margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.fgroup .eyebrow + span + .fact, .fgroup .row + .fact { border-top: 0; margin-top: 6px; }
+.fact summary { display: flex; align-items: center; gap: 8px; min-height: 48px; font-weight: 600; font-size: 15px; }
+.fact summary .vb { margin-right: 0; flex: none; }
+.fact summary .i { width: 16px; height: 16px; color: var(--mute); transition: transform .2s; flex: none; }
+.fact[open] summary .i { transform: rotate(90deg); }
+.fact-b { padding: 0 0 14px; line-height: 1.45; }

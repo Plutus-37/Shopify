@@ -80,8 +80,8 @@
         ${tile(s.am && s.pm || null, 'Peau', `${(s.am ? 1 : 0) + (s.pm ? 1 : 0)}/2`, 'matin et soir', `<div class="q-step mt8"><button class="${s.am ? 'on' : ''}" data-act="bd-skin" data-v="am">Matin</button><button class="${s.pm ? 'on' : ''}" data-act="bd-skin" data-v="pm">Soir</button></div>`)}
       </div>
       <div class="card mt16"><div class="eyebrow">Les deux ancres</div>
-        <div class="q-row mt8"><span class="grow">Lever</span><b>${s.type === 'we' ? '8 h 30 max' : '7 h'}</b></div>
-        <div class="q-row"><span class="grow">Au lit, écran coupé</span><b>${s.type === 'we' ? '23 h 45' : '22 h 15'}</b></div></div>`;
+        <div class="q-row mt8"><span class="grow">Lever</span><b>${s.type === 'we' ? '8 h max' : '7 h'}</b></div>
+        <div class="q-row"><span class="grow">Au lit, écran coupé</span><b>${s.type === 'we' ? '23 h 15' : '22 h 15'}</b></div></div>`;
   });
 
   // ---------- Consignes du jour ----------
@@ -162,25 +162,25 @@ MENTAL (derniers relevés) : ${m.join(' ; ') || 'non noté'}`;
     return [
       { id: 'sommeil', n: 'Sommeil', p: 'corps', cats: ['sommeil'], lv: lvl(avgS, SLEEP, 7.5),
         m: [['Moyenne 7 j', avgS != null ? hs(Math.round(avgS * 2) / 2) : '—'], ['Nuits à 8h30+', sl.length ? `${good}/${sl.length}` : '—'], ['Lever', '7 h'], ['Au lit', '22 h 15']],
-        r: ['8 h 30 minimum par nuit : le levier n°1 cette année.', 'Lever à heure fixe, même le week-end (8 h 30 max).', 'Chambre à 16-19 °C, téléphone hors du lit.'] },
+        r: ['8 h 30 minimum par nuit : le levier n°1 cette année, avant une séance de plus.', 'Lever à heure fixe : 7 h en semaine, 8 h maximum le week-end (moins d\'1 h d\'écart).', '10 à 30 min de lumière dehors dans l\'heure qui suit le lever.', 'Plus de caféine après 14 h.', 'Chambre fraîche et noire : masque de nuit et bouchons en mousse à l\'internat. Téléphone hors du lit.'] },
       { id: 'nutrition', n: 'Nutrition', p: 'corps', cats: ['diete', 'macros', 'complements', 'boissons', 'cantine', 'cuisine'], lv: Math.min(lvl(avgK, G.kcal * 0.95, G.kcal * 0.85), avgP == null ? 0 : lvl(avgP, G.p * 0.95, G.p * 0.8)),
         m: [['Calories moy.', avgK != null ? fmt(avgK) : '—'], ['Protéines moy.', avgP != null ? fmt(avgP) + ' g' : '—'], ['Poids', w1 ? fmt(w1.kg, 1) + ' kg' : '—'], ['Tendance', trend != null ? (trend >= 0 ? '+' : '') + fmt(trend, 2) + ' kg/sem' : '—']],
-        r: [`${fmt(G.kcal)} kcal et ${G.p} g de protéines par jour, prise visée +0,25 kg/semaine.`, 'Cantine : resservir le féculent, tous les laitages, pain en plus.', 'Repas léger → shaker lait + avoine + beurre de cacahuète.'] },
+        r: [`${fmt(G.kcal)} kcal et ${G.p} g de protéines, en 4 prises de 30-40 g. Moyenne de poids sous +0,15 kg/sem sur 3 semaines : +150 kcal.`, 'Cantine : double féculent, toute la protéine, le laitage, 1-2 pains. Plus 2 collations (pain + beurre de cacahuète + banane + skyr ; fromage blanc + avoine le soir).', 'Créatine monohydrate 3-5 g par jour (à valider avec tes parents). Vitamine D d\'octobre à mars.', 'L\'an prochain : base méditerranéenne flexible, 80-90 % d\'aliments bruts, batch cooking le dimanche.'] },
       { id: 'entrainement', n: 'Entraînement', p: 'corps', cats: ['entrainement', 'course', 'recup', 'hormones'], lv: elapsed ? lvl((lifts.length + runs.length) / elapsed, 1, 0.6) : 0,
         m: [['Séances semaine', `${lifts.length + runs.length}/${planned}`], ['Volume muscu', fmt(vol, 1) + ' t'], ['Course', fmt(km, 1) + ' km'], ['Programme', 'V3']],
-        r: ['4 muscu + 2 courses faciles par semaine.', 'Note charges et reps : on monte quand toutes les séries touchent le haut de la plage.', 'Course en zone 2 : tu dois pouvoir parler en phrases.'] },
+        r: ['Pour le V : 12-16 séries de dos et 8-12 séries d\'élévations latérales par semaine. Garde 10 séries de jambes.', 'Arrête tes séries à 1-3 reps de l\'échec ; l\'échec seulement sur la dernière série d\'isolation.', 'Course facile loin des jambes (autre jour, ou 6 h après). Tu dois pouvoir parler en phrases.', '10-15 min de renfo genoux 2-3 fois par semaine (fentes, squats sur une jambe, Nordic).', 'Pas de bain froid dans les 4 h après la muscu.'] },
       { id: 'visage', n: 'Visage & peau', p: 'apparence', cats: ['visage', 'peau', 'cheveux', 'dents'], lv: tracked.length ? lvl(pm / tracked.length, 0.85, 0.5) : 0,
         m: [['Routine soir', tracked.length ? `${pm}/${tracked.length} j` : '—'], ['Routine matin', tracked.length ? `${am}/${tracked.length} j` : '—']],
-        r: ['Soir : nettoyant doux + crème hydratante. Matin : crème, SPF 50 si longtemps dehors.', 'Rasage : lame propre, sens du poil, une passe, crème après.'] },
+        r: ['Matin et soir : nettoyant doux (ou eau le matin) puis crème aux céramides sur peau encore humide.', 'SPF 30 minimum chaque matin, visage, cou, oreilles. C\'est le seul vrai anti-âge.', 'Rasage après la douche, lame neuve, sens du poil, une passe. Ou barbe courte à la tondeuse (2-3 mm).', 'Dents : 2 min deux fois par jour, fluor 1 450 ppm, brossettes le soir. Pas de blanchiment avant 18 ans.'] },
       { id: 'style', n: 'Style & hygiène', p: 'apparence', cats: ['posture', 'style', 'hygiene'], lv: 0,
         m: [['Photo du mois', '—']],
-        r: ['Une photo par mois (face, dos, profil, même lumière) pour suivre le glow up.'] },
+        r: ['Vêtements ajustés aux épaules (couture sur l\'os), manches au poignet, slim ou droit sans plis à la cheville. Superpose pour donner du volume au buste.', 'Posture : 3 fois par semaine rentrés de menton, face pulls, étirement des pectoraux.', 'Douche après le sport, anti-transpirant le soir, linge propre chaque jour. Parfum : 2 pulvérisations maximum.', 'Coiffeur toutes les 4-6 semaines, du volume sur le dessus.', 'Une photo par mois (face, dos, profil, même lumière).'] },
       { id: 'mental', n: 'Mental', p: 'esprit', cats: ['mental'], mood: true, lv: mood ? lvl(Math.min(mood.e, mood.m, 10 - mood.s), 7, 5) : 0,
         m: mood ? [['Énergie', mood.e + '/10'], ['Motivation', mood.m + '/10'], ['Stress', mood.s + '/10'], ['Relevé', A.dateFR(mood.ts, { day: 'numeric', month: 'short' })]] : [['Dernier relevé', '—']],
-        r: ['Énergie basse 2 semaines de suite : on regarde d\'abord le sommeil, puis les calories.', 'Mauvaise journée : moitié du travail, séance courte, rien d\'autre ne saute.'] },
+        r: ['Énergie basse 2 semaines de suite : on regarde d\'abord le sommeil, puis les calories.', 'Mauvaise journée : moitié du travail, séance courte, rien d\'autre ne saute.', '2-3 moments par semaine avec des amis ou ta famille, sans écran ni business.', 'Pendant le travail, téléphone dans une autre pièce, notifications coupées.'] },
       { id: 'travail', n: 'Travail', p: 'esprit', cats: ['travail'], lv: workQ ? lvl(work / workQ, 0.9, 0.6) : 0,
         m: [['7 derniers jours', workQ ? hm(work) : '—'], ['Quota sur ces jours', workQ ? hm(workQ) : '—'], ['Aujourd\'hui', hm(WORK[typeOf()])]],
-        r: ['Quotas en heures réelles, placées quand tu veux.', 'Cours 1 h · Week-end 7 h · Vacances 8 h · Stage 1 h.', 'Le sommeil passe avant le quota.'] },
+        r: ['Quotas en heures réelles, placées quand tu veux : cours 1 h, week-end 7 h, vacances 8 h, stage 1 h.', 'Le travail profond se fait en blocs de 60-90 min, 3-4 h maximum par jour. Le reste, en tâches légères.', 'Démarre avec un « si… alors… » : « si je rentre de cours, alors 1 h de business avant le téléphone ».', 'L\'an prochain : 1 jour off complet par semaine et une heure fixe de fin de journée.', 'Le sommeil passe avant le quota.'] },
       { id: 'argent', n: 'Argent', p: 'avenir', cats: [], lv: 0,
         m: [['Suivi', 'Board perso']],
         r: ['Le détail de ton argent reste dans ton board perso privé, hors de l\'appli.', 'Phase 2 : budget mensuel posé et une part d\'épargne fixe dès le premier revenu régulier.'] },
@@ -218,10 +218,24 @@ MENTAL (derniers relevés) : ${m.join(' ; ') || 'non noté'}`;
   const V = { Solide: 'ok', Moyen: 'mid', Faible: 'weak', Mythe: 'myth', Risque: 'low' };
   const savoir = (b) => (window.SAVOIR || []).filter((x) => b.cats.includes(x.cat));
   const filt = {};
+  const CAT = { diete: 'Diète', macros: 'Calories et macros', complements: 'Compléments', boissons: 'Boissons', cantine: 'Internat', cuisine: 'Cuisine (l\'an prochain)',
+    entrainement: 'Muscu', course: 'Course et agilité', recup: 'Récupération', hormones: 'Hormones', sommeil: 'Sommeil', visage: 'Visage', peau: 'Peau', cheveux: 'Cheveux', dents: 'Dents',
+    posture: 'Posture', style: 'Style', hygiene: 'Hygiène', mental: 'Mental', travail: 'Travail' };
+  const ORDER = { Risque: 0, Solide: 1, Moyen: 2, Faible: 3, Mythe: 4 };
+  function fact(x) {
+    return `<details class="fact"><summary><span class="vb ${V[x.v] || 'weak'}">${esc(x.v)}</span><span class="grow">${esc(x.t)}</span>${ic('chev')}</summary>
+      <div class="fact-b"><div>${esc(x.do)}</div><div class="small mute mt8">${esc(x.why)}</div>${(x.src || []).length ? `<div class="xs mt8">${x.src.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">Source ${i + 1}</a>`).join(' · ')}</div>` : ''}</div></details>`;
+  }
+  function groups(list) {
+    if (!list.length) return '<div class="card empty mt16">Rien dans ce filtre.</div>';
+    const g = {}; list.forEach((x) => (g[x.cat] = g[x.cat] || []).push(x));
+    return Object.entries(g).map(([c, xs]) => `<div class="card fgroup mt16"><div class="row between"><div class="eyebrow">${esc(CAT[c] || c)}</div><span class="xs mute">${xs.length}</span></div>
+      ${xs.sort((a, b) => ORDER[a.v] - ORDER[b.v]).map(fact).join('')}</div>`).join('');
+  }
   A.route('b', (id) => {
     const B = branches(), b = B.find((x) => x.id === id) || B[0];
     const all = savoir(b), f = filt[b.id] || 'now';
-    const list = all.filter((x) => (f === 'now' ? x.ph !== '2' && x.v !== 'Mythe' : f === 'p2' ? x.ph === '2' : f === 'myth' ? x.v === 'Mythe' || x.v === 'Risque' : true));
+    const list = all.filter((x) => (f === 'now' ? x.ph !== '2' && x.v !== 'Mythe' && x.v !== 'Risque' : f === 'p2' ? x.ph === '2' : f === 'myth' ? x.v === 'Mythe' || x.v === 'Risque' : true));
     const k = cls(b.lv);
     return `
       <div class="row between"><button class="icon-btn" data-act="back">${ic('back')}</button><div class="eyebrow">${POLES[b.p]}</div><span style="width:44px"></span></div>
@@ -230,9 +244,8 @@ MENTAL (derniers relevés) : ${m.join(' ; ') || 'non noté'}`;
       ${b.mood ? `<button class="btn block mt16" data-act="bd-mood">Noter comment je me sens</button>` : ''}
       ${b.r.length ? `<h2>La ligne</h2><div class="col">${b.r.map((x, i) => `<div class="card rule"><span class="rule-n">${i + 1}</span><div>${esc(x)}</div></div>`).join('')}</div>` : ''}
       ${all.length ? `<h2>À savoir <span class="mute small">(${all.length} fiches)</span></h2>
-        <div class="seg">${[['now', 'À faire'], ['p2', 'L\'an prochain'], ['myth', 'Mythes'], ['all', 'Tout']].map(([v, l]) => `<button class="${f === v ? 'on' : ''}" data-act="bd-f" data-id="${b.id}" data-v="${v}">${l}</button>`).join('')}</div>
-        <div class="col mt16">${list.map((x) => `<details class="card fact"><summary><span class="vb ${V[x.v] || 'weak'}">${esc(x.v)}</span><b>${esc(x.t)}</b><div class="small mt8">${esc(x.do)}</div></summary>
-          <div class="small mute mt8">${esc(x.why)}</div>${(x.src || []).length ? `<div class="xs mt8">${x.src.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">Source ${i + 1}</a>`).join(' · ')}</div>` : ''}</details>`).join('') || '<div class="card empty">Rien dans ce filtre.</div>'}</div>` : ''}`;
+        <div class="seg">${[['now', 'À faire'], ['p2', 'L\'an prochain'], ['myth', 'Pièges'], ['all', 'Tout']].map(([v, l]) => `<button class="${f === v ? 'on' : ''}" data-act="bd-f" data-id="${b.id}" data-v="${v}">${l}</button>`).join('')}</div>
+        ${groups(list)}` : ''}`;
   });
 
   A.act({

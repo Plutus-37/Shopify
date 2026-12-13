@@ -3,7 +3,7 @@ Version publique de la ligne du board perso (rien de sensible ici).
 
 ## Principes
 - Quotas par jour, placés quand il veut. Pas d'emploi du temps heure par heure : il déteste ça.
-- Deux ancres seulement : lever 7 h en semaine (8 h 30 maximum le week-end), et au lit écran coupé 8 h 45 avant le lever.
+- Deux ancres seulement : lever 7 h en semaine (8 h maximum le week-end : moins d'1 h d'écart), et au lit écran coupé 8 h 45 avant le lever.
 - Pas de morale, pas de délais. Des consignes concrètes, courtes, faisables aujourd'hui.
 
 ## Quotas du jour
@@ -11,8 +11,10 @@ Version publique de la ligne du board perso (rien de sensible ici).
 - Calories : 2 840 kcal. Protéines : 140 g.
 - Séance : celle du programme (ou course facile en zone 2).
 - Travail business : 1 h un jour de cours, 7 h un jour de week-end, 8 h un jour de vacances, 1 h un jour de stage.
-- Peau : soir nettoyant doux + crème hydratante ; matin crème (SPF 50 si longtemps dehors). Rasage : lame propre, sens du poil, une passe, crème après.
-- Eau : 2 à 3 L.
+- Peau : nettoyant doux + crème aux céramides matin et soir, SPF 30 minimum chaque matin. Rasage : lame propre, sens du poil, une passe, crème après.
+- Eau : 2,5 à 3 L.
+- Lumière dehors 10-30 min après le lever. Plus de caféine après 14 h.
+- Créatine 3-5 g par jour si validée avec ses parents. Vitamine D d'octobre à mars.
 
 ## Si… alors…
 - Rentré de cours → manger d'abord (shaker lait + avoine + beurre de cacahuète si la cantine était légère), travailler ensuite.
