@@ -4,7 +4,8 @@ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelect
 Castor.tips=[
   'La recette : domaine → isoler → déguiser → enlever.',
   'ln ne mange que du strictement positif. Jamais 0, jamais négatif.',
-  '$0=\\ln 1$ et $1=\\ln e$. Le déguisement préféré du castor.',
+  '$0=\\ln 1$ et $1=\\ln e$. Mon déguisement préféré.',
+  'Chaque partie finie débloque un vêtement pour moi. Je dis ça, je dis rien.',
   '$e^x$ est TOUJOURS positif. Ça débloque plein d\'exos.',
   'ln et exp sont croissantes : le signe ne se retourne jamais.',
   'On ne multiplie jamais par $(x-2)$ dans une inéquation. Tableau de signes !',
@@ -69,9 +70,11 @@ function go(i){
   $('#prev').disabled=i===0; $('#next').disabled=i===slides.length-1;
   $$('button',dots).forEach((d,k)=>d.classList.toggle('on',k===i));
   if(!$('#lecon').hidden) Castor.tap(s.dataset.say);
-  setTimeout(()=>$$('.mark:not(.on)',s).forEach((m,k)=>setTimeout(()=>highlight(m),k*500)),1100);
+  setTimeout(()=>$$('.yt',s).forEach(y=>y.classList.add('on')),250);
+  setTimeout(()=>$$('.projo,.bigarrow',s).forEach((y,k)=>setTimeout(()=>y.classList.add('on'),k*350)),700);
+  setTimeout(()=>$$('.mark:not(.on)',s).forEach((m,k)=>setTimeout(()=>highlight(m),k*450)),1400);
   observeMarks(s);
-  if(i===slides.length-1) setTimeout(()=>confetti({mode:'rain',n:90}),500);
+  if(i===slides.length-1){ setTimeout(()=>confetti({mode:'rain',n:90}),500); setTimeout(()=>Liham.unlock('ln-lecon'),1200); }
 }
 $('#prev').onclick=()=>go(cur-1); $('#next').onclick=()=>go(cur+1);
 document.addEventListener('keydown',e=>{ if($('#lecon').hidden) return; if(e.key==='ArrowRight') go(cur+1); if(e.key==='ArrowLeft') go(cur-1); });
@@ -81,10 +84,14 @@ box.addEventListener('touchend',e=>{ if(sx===null) return; const dx=e.changedTou
   if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5) go(cur+(dx<0?1:-1)); sx=null; });
 
 /* ---------- Quiz ---------- */
-$$('[data-quiz]').forEach(q=>{
-  const fb=$('.fb',q);
+$$('[data-quiz]').forEach((q,qi)=>{
+  const fb=$('.fb',q), id='ln-q'+qi;
+  $('.cheat',q).onclick=()=>{ if(q.dataset.done) return; q.dataset.done=1; Liham.quizFirstTry(id,false);
+    $('.opt[data-ok]',q).classList.add('good'); fb.textContent='→ '+fb.dataset.good; fb.style.color='var(--blue)';
+    Castor.tap('Pas grave. Lis bien la réponse, ça compte aussi.'); };
   $$('.opt',q).forEach(o=>o.onclick=()=>{
     if(q.dataset.done) return;
+    Liham.quizFirstTry(id,!!o.dataset.ok);
     if(o.dataset.ok){ o.classList.add('good'); fb.textContent='✓ '+fb.dataset.good; fb.style.color='var(--ok)'; q.dataset.done=1;
       const r=o.getBoundingClientRect(); confetti({mode:'point',x:r.left+r.width/2,y:r.top,n:60}); Castor.jump('Bien vu. 🎉'); }
     else { o.classList.remove('bad'); void o.offsetWidth; o.classList.add('bad'); fb.textContent='✗ '+fb.dataset.bad; fb.style.color='var(--ko)';
@@ -124,7 +131,7 @@ $$('.question').forEach(q=>{
     const first=!done.has(k);
     done.add(k); $(`.qpick button[data-q="${k}"]`).classList.add('done');
     if(!first) return;
-    if(done.size===4) setTimeout(()=>party({title:'Exo 31 terminé !',sub:'Les 4 questions. Le castor est fier (il le montre pas).',big:true}),900);
+    if(done.size===4){ setTimeout(()=>party({title:'Exo 31 terminé !',sub:'Les 4 questions. Monsieur Liham est fier (il le montre pas).',big:true}),900); setTimeout(()=>Liham.unlock('ln-exo'),7600); }
     else setTimeout(()=>party({title:'Question '+k+') validée',sub:'Plus que '+(4-done.size)+' !'}),900);
   }
   next.onclick=()=>{ if(n<steps.length){ reveal(n++); if(n===steps.length) next.textContent='Voir la solution ★'; } else finish(); };
@@ -133,10 +140,12 @@ $$('.question').forEach(q=>{
   // testeur
   const t=$('.tester',q);
   if(t){ const inp=$('input',t), res=$('.res',t);
+    $('.sign',t).onclick=()=>{ const v=inp.value.trim(); inp.value=v.startsWith('-')||v.startsWith('−')?v.slice(1):'-'+v; inp.focus(); };
+    $('.cheat',t).onclick=()=>{ const ex=EX[t.dataset.test]; inp.value=ex[Math.floor(Math.random()*ex.length)]; run(); };
     const run=()=>{ const r=TESTS[t.dataset.test](parse(inp.value)); res.className='res '+(r.ok?'ok':'ko'); res.innerHTML=r.msg;
-      if(r.ok){ Castor.jump('Oui, ce $x$ est bien solution ✓'); const b=$('button',t).getBoundingClientRect(); confetti({mode:'point',x:b.left+b.width/2,y:b.top,n:40}); }
+      if(r.ok){ Castor.jump('Oui, ce $x$ est bien solution ✓'); const b=$('.run',t).getBoundingClientRect(); confetti({mode:'point',x:b.left+b.width/2,y:b.top,n:40}); }
       else Castor.oups('Pas solution. Normal si tu testais un piège 😉'); };
-    $('button',t).onclick=run; inp.addEventListener('keydown',e=>{if(e.key==='Enter')run();});
+    $('.run',t).onclick=run; inp.addEventListener('keydown',e=>{if(e.key==='Enter')run();});
   }
 });
 
@@ -160,6 +169,7 @@ function parse(v){
   s=s.replace(/L/g,'Math.log').replace(/Q/g,'Math.sqrt').replace(/E/g,'Math.E');
   try{ const r=Function('"use strict";return ('+s+')')(); return typeof r==='number'?r:NaN; }catch(e){ return NaN; }
 }
+const EX={a:['-0,5','-0,7','-0,3','-0,75'],b:['2','-4','1','-3,5'],c:['0','1','-0,5','3'],d:['0','1','-2','-0,5']};
 const f=x=>(Math.round(x*1000)/1000).toString().replace('.',',');
 const bad={ok:false,msg:'Je n\'ai pas compris ce nombre. Exemples : -0,5 · 3/4 · ln(2)'};
 const TESTS={

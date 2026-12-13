@@ -3,49 +3,85 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Les cours du Castor</title>
+<title>Les cours de Monsieur Liham</title>
 <link rel="icon" href="assets/castor.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Permanent+Marker&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@500;700&family=Permanent+Marker&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <link rel="stylesheet" href="assets/style.css">
 <script src="assets/castor.js"></script>
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="logo" href="./"><img src="assets/castor.webp" alt="">Les cours du Castor</a><span class="sp"></span><button class="theme" aria-label="Changer de thème (clair/sombre)"></button>
+  <a class="logo" href="./"><img src="assets/castor.webp" alt="">M. Liham</a>
+  <span class="sp"></span>
+  <button class="wr-open" aria-label="Garde-robe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7a2 2 0 1 1 2-2c0 1-2 1.5-2 3l9 6.5c.8.6.4 1.5-.5 1.5h-17c-.9 0-1.3-.9-.5-1.5L12 8"/></svg><span class="n" id="wr-n"></span></button>
+  <button class="theme" aria-label="Changer de thème (clair/sombre)"></button>
 </div></header>
 
 <main class="wrap">
-  <section class="hero">
-    <div>
-      <p class="who">Terminale · spé maths</p>
-      <h1>Les chapitres qui coincent, <span class="mark">expliqués pour de vrai.</span></h1>
-      <p class="muted">Chaque chapitre a deux parties : la leçon en diapo, puis l'exercice résolu étape par étape. Avant chaque étape, essaie de trouver toute seule, puis clique pour vérifier.</p>
+  <div class="home-top">
+    <h1>Les cours de <span class="mark p">Monsieur Liham</span></h1>
+  </div>
+
+  <section class="lore sheet tape" style="--r:-.6deg" id="lore">
+    <div class="av" id="lore-av"></div>
+    <div style="flex:1;min-width:0">
+      <div class="ep" id="lore-ep"></div>
+      <div class="tx" id="lore-tx"></div>
+      <div class="ctl"><button id="lore-prev" aria-label="Épisode précédent">‹</button><button id="lore-more">lire la suite</button><button id="lore-next" aria-label="Épisode suivant">›</button></div>
     </div>
-    <img class="hero-castor sticker" src="assets/castor.webp" alt="Le castor prof avec son bâton">
   </section>
 
-  <h2>Chapitres</h2>
-  <div class="chapters" id="chapters"></div>
+  <div class="chaps" id="chapters"></div>
 </main>
 
-<footer><div class="wrap">Fait avec amour (et un castor).</div></footer>
+<footer><div class="wrap">Fait avec amour (et un castor blasé).</div></footer>
 
 <script>
-/* Pour ajouter un chapitre : créer un dossier (ex. /suites/index.html) et ajouter une ligne ici. */
+/* Pour ajouter un chapitre : créer un dossier (ex. suites/index.html) et ajouter une ligne ici.
+   lecon / exo = clés de progression débloquées dans la page du chapitre. */
 const CHAPITRES = [
-  { n:1, titre:'Logarithme népérien', sous:'Inéquations avec ln et exp · exo 31', href:'ln/' },
-  { n:2, titre:'Prochain chapitre…', sous:'Envoie-le au castor', href:'#', soon:true },
+  { n:1, titre:'Logarithme népérien', sous:'Inéquations ln / exp · exo 31', href:'ln/', lecon:'ln-lecon', exo:'ln-exo' },
+  { n:2, titre:'Prochain chapitre…', sous:'Envoie-le à Monsieur Liham', soon:true },
 ];
-document.getElementById('chapters').innerHTML = CHAPITRES.map(c=>`
-  <a class="chap sheet tape ${c.soon?'soon':''}" style="--r:${c.n%2?-.8:.7}deg" href="${c.href}">
-    <span class="num">${c.n}</span>
-    <span><span class="t">${c.titre}</span><br><span class="muted">${c.sous}</span></span>
-  </a>`).join('');
+function renderChapters(){
+  document.getElementById('chapters').innerHTML = CHAPITRES.map((c,i)=>`
+    <a class="crow sheet ${c.soon?'soon':''}" style="--r:${i%2?.5:-.4}deg" href="${c.href||'#'}">
+      <span class="num">${c.n}</span>
+      <span style="min-width:0"><span class="t">${c.titre}</span><br><span class="muted" style="font-size:.88rem">${c.sous}</span></span>
+      ${c.soon?'':`<span class="bd"><span class="badge ${Liham.flag(c.lecon)?'ok':''}">leçon ${Liham.flag(c.lecon)?'✓':''}</span><span class="badge ${Liham.flag(c.exo)?'ok':''}">exo ${Liham.flag(c.exo)?'✓':''}</span></span>`}
+    </a>`).join('');
+  document.getElementById('wr-n').textContent = Liham.ITEMS.filter(Liham.isUnlocked).length || '';
+}
+
+/* lore : épisodes débloqués au fil des chapitres */
+let ep = 0;
+function avail(i){ const L=Liham.LORE[i]; return !L.need || Liham.flag(L.need); }
+function renderLore(){
+  const L=Liham.LORE[ep], ok=avail(ep);
+  document.getElementById('lore-ep').textContent = 'Épisode '+(ep+1)+' · '+(ok?L.t:'???');
+  const tx=document.getElementById('lore-tx');
+  tx.innerHTML = ok ? L.txt : '🔒 Débloqué en finissant le chapitre '+(L.need||'').replace('ch','')+'.';
+  renderMath(tx);
+  document.getElementById('lore-prev').disabled = ep===0;
+  document.getElementById('lore-next').disabled = ep===Liham.LORE.length-1;
+}
+document.getElementById('lore-prev').onclick=()=>{ep--;renderLore();};
+document.getElementById('lore-next').onclick=()=>{ep++;renderLore();};
+document.getElementById('lore-more').onclick=e=>{const o=document.getElementById('lore').classList.toggle('open');e.target.textContent=o?'réduire':'lire la suite';};
+
 window.addEventListener('load',()=>{
-  setTimeout(()=>Castor.tap('Salut. Choisis un chapitre, je t\'explique tout avec mon bâton. 🪵'),700);
+  // dernier épisode débloqué
+  ep = Liham.LORE.reduce((a,_,i)=>avail(i)?i:a,0);
+  document.getElementById('lore-av').innerHTML = Liham.lihamHTML('prof');
+  renderLore(); renderChapters();
+  setTimeout(()=>Castor.tap('Bonjour. Je suis Monsieur Liham. Choisis un chapitre. 🪵'),700);
 });
-Castor.tips=['Astuce : clique sur moi quand tu bloques.','Le ln, c\'est mon plat préféré après le bois.','Une étape à la fois. Même les barrages se construisent bâton par bâton.'];
+document.addEventListener('liham:progress',()=>{renderChapters();renderLore();});
+Castor.tips=['Clique sur moi quand tu bloques.','Chaque chapitre fini = un vêtement pour moi. Je dis ça, je dis rien.','Une étape à la fois. Même les barrages se construisent bâton par bâton.','Le bouton cintre en haut, c\'est ma garde-robe.'];
 </script>
 </body>
 </html>

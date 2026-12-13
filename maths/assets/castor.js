@@ -27,23 +27,126 @@
       b.innerHTML=ICON[root.dataset.theme];
       b.onclick=e=>{
         const t=root.dataset.theme==='dark'?'light':'dark'; setTheme(t,e);
-        Castor.tap(t==='dark'?'Mode nuit activé. Mes lunettes sont prêtes. 🌙':'Retour au jour. Ça pique un peu les yeux, non ?');
+        Castor.tap(t==='dark'?'Mode nuit. Mes lunettes sont prêtes. 🌙':'Retour au jour. Ça pique un peu les yeux, non ?');
       };
     });
   });
 
-  /* ---------- Castor ---------- */
+  /* ---------- Progression (sauvegardée sur le téléphone) ---------- */
+  const STORE='liham-v1';
+  const state=Object.assign({flags:{},equip:{},clicks:0,quiz:{}},JSON.parse(localStorage.getItem(STORE)||'{}'));
+  const save=()=>localStorage.setItem(STORE,JSON.stringify(state));
+
+  /* ---------- Garde-robe : vêtements dessinés dans le style de Monsieur Liham ---------- */
+  const K='stroke="#151515" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
+  const ITEMS=[
+    {id:'noeud',name:'Nœud papillon',slot:'neck',vb:[100,56],w:1,oy:.5,unlock:'ln-lecon',how:'Finir la leçon du chapitre 1',
+     svg:`<path d="M50 28 L8 6 Q1 28 8 50 Z" fill="#e3262b" ${K}/><path d="M50 28 L92 6 Q99 28 92 50 Z" fill="#e3262b" ${K}/><circle cx="22" cy="20" r="4" fill="#fff"/><circle cx="20" cy="38" r="4" fill="#fff"/><circle cx="78" cy="20" r="4" fill="#fff"/><circle cx="80" cy="38" r="4" fill="#fff"/><rect x="39" y="16" width="22" height="24" rx="6" fill="#b51c20" ${K}/>`},
+    {id:'casquette',name:'Casquette de rappeur',slot:'head',vb:[170,90],w:1.15,oy:.86,unlock:'ln-exo',how:'Finir l\'exo 31',
+     svg:`<path d="M112 70 Q150 62 166 76 Q140 86 108 80 Z" fill="#1d4fd8" ${K}/><path d="M22 78 Q20 14 80 10 Q138 12 136 78 Z" fill="#2f6bff" ${K}/><path d="M80 10 L80 78" stroke="#151515" stroke-width="3" opacity=".5"/><circle cx="80" cy="12" r="6" fill="#2f6bff" ${K}/><text x="56" y="62" font-family="Arial Black,Impact,sans-serif" font-size="30" font-weight="900" fill="#ffe600" stroke="#151515" stroke-width="2">ln</text>`},
+    {id:'lunettes',name:'Lunettes de star',slot:'face',vb:[170,60],w:1.08,oy:.5,unlock:'ln-quiz',how:'Réussir 5 quiz du premier coup',
+     svg:`<path d="M6 16 L2 10 M164 16 L168 10" ${K}/><path d="M8 12 H76 Q78 50 44 52 Q8 52 8 12 Z" fill="#111" ${K}/><path d="M94 12 H162 Q162 52 126 52 Q92 50 94 12 Z" fill="#111" ${K}/><path d="M76 18 Q85 10 94 18" fill="none" ${K}/><path d="M20 20 L34 20 M106 20 L120 20" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>`},
+    {id:'calecon',name:'Caleçon à cœurs',slot:'hips',vb:[160,92],w:1,oy:.35,unlock:'secret',how:'Secret… (il n\'aime pas trop qu\'on le touche)',
+     svg:`<path d="M10 10 H150 L146 82 Q118 90 94 82 L80 50 L66 82 Q42 90 14 82 Z" fill="#fff" ${K}/><rect x="8" y="6" width="144" height="16" rx="5" fill="#e3262b" ${K}/>${[[34,44],[66,36],[106,40],[128,62],[30,68],[96,64]].map(([x,y])=>`<path d="M${x} ${y+6} l-8 -8 a5 5 0 0 1 8 -6 a5 5 0 0 1 8 6 Z" fill="#ff48a0" stroke="#151515" stroke-width="2"/>`).join('')}`},
+    {id:'toque',name:'Toque de diplômé',slot:'head',vb:[170,100],w:1.15,oy:.8,unlock:'ch2',how:'Finir le chapitre 2',
+     svg:`<path d="M40 50 L40 80 Q85 98 130 80 L130 50" fill="#2a2a2a" ${K}/><path d="M85 8 L164 36 L85 64 L6 36 Z" fill="#333" ${K}/><path d="M85 36 L140 46 L142 74" fill="none" stroke="#ffd93d" stroke-width="5"/><circle cx="142" cy="78" r="7" fill="#ffd93d" ${K}/>`},
+    {id:'echarpe',name:'Écharpe rayée',slot:'neck',vb:[140,110],w:1.35,oy:.3,unlock:'ch3',how:'Finir le chapitre 3',
+     svg:`<path d="M88 40 L110 104 L84 108 L70 46 Z" fill="#e3262b" ${K}/><path d="M8 18 Q70 50 132 18 L132 40 Q70 74 8 40 Z" fill="#e3262b" ${K}/><path d="M30 30 L30 50 M54 38 L54 58 M86 38 L86 58 M110 30 L110 50 M80 70 L102 66 M84 86 L106 82" stroke="#fff" stroke-width="6"/>`},
+    {id:'couronne',name:'Couronne du Barrage',slot:'head',vb:[150,90],w:.95,oy:.9,unlock:'ch5',how:'Finir 5 chapitres',
+     svg:`<path d="M10 82 L14 24 L44 52 L75 8 L106 52 L136 24 L140 82 Z" fill="#ffcf1a" ${K}/><circle cx="75" cy="60" r="9" fill="#e3262b" ${K}/><circle cx="38" cy="66" r="6" fill="#2f6bff" ${K}/><circle cx="112" cy="66" r="6" fill="#1fb85a" ${K}/>`},
+  ];
+  // points d'accroche par pose (en % de l'image) : x, y, largeur, rotation
+  const ANCH={
+    prof:  {dim:[520,478],head:[50,10,44,-3],face:[50,26,40,0],neck:[47,61,22,0],hips:[48,82,44,0]},
+    fete:  {dim:[477,520],head:[52,11,44,0],face:[52,28,40,0],neck:[52,62,22,0],hips:[52,84,44,0]},
+    fesses:{dim:[477,520],head:[60,9,40,8],face:[63,23,34,6],neck:[57,44,26,8],hips:[52,75,50,0]},
+    oups:  {dim:[501,520],head:[59,9,42,0],face:[62,23,38,0],neck:[59,57,22,0],hips:[57,87,44,0]},
+  };
+  const isUnlocked=it=>!!state.flags[it.unlock];
+  function clothesHTML(pose){
+    const A=ANCH[pose]||ANCH.prof, [W,H]=A.dim; let s='';
+    for(const slot of ['hips','neck','face','head']){
+      const it=ITEMS.find(i=>i.id===state.equip[slot]&&isUnlocked(i)); if(!it||!A[slot]) continue;
+      const [x,y,w,rot]=A[slot], ww=w*it.w, hh=ww*it.vb[1]/it.vb[0]*W/H;
+      s+=`<svg class="cloth" viewBox="0 0 ${it.vb[0]} ${it.vb[1]}" style="left:${x-ww/2}%;top:${y-hh*it.oy}%;width:${ww}%;height:${hh}%;transform:rotate(${rot}deg)">${it.svg}</svg>`;
+    }
+    return s;
+  }
+  function lihamHTML(pose,alt){
+    const A=ANCH[pose]||ANCH.prof;
+    return `<div class="liham" data-pose="${pose}" style="aspect-ratio:${A.dim[0]}/${A.dim[1]}"><img src="${POSES[pose]}" alt="${alt||'Monsieur Liham'}">${clothesHTML(pose)}</div>`;
+  }
+  function redress(){ document.querySelectorAll('.liham').forEach(l=>{ const p=l.dataset.pose; l.querySelectorAll('.cloth').forEach(c=>c.remove()); l.insertAdjacentHTML('beforeend',clothesHTML(p)); }); }
+
+  /* déblocages */
+  function unlock(flag){
+    if(state.flags[flag]) return; state.flags[flag]=true; save();
+    const news=ITEMS.filter(i=>i.unlock===flag);
+    news.forEach((it,k)=>setTimeout(()=>toast(it),k*900+300));
+    document.dispatchEvent(new CustomEvent('liham:progress'));
+  }
+  function toast(it){
+    const t=document.createElement('div'); t.className='toast sheet';
+    t.innerHTML=`<svg viewBox="0 0 ${it.vb[0]} ${it.vb[1]}">${it.svg}</svg><div><b class="yt sm">Débloqué !</b><br>${it.name}</div><button class="btn small">Habiller</button>`;
+    document.body.append(t); requestAnimationFrame(()=>t.classList.add('in'));
+    confetti({mode:'point',x:innerWidth/2,y:70,n:60});
+    const close=()=>{t.classList.remove('in');setTimeout(()=>t.remove(),500);};
+    t.querySelector('button').onclick=()=>{close();openWardrobe(it.id);};
+    setTimeout(close,6000);
+  }
+
+  /* fenêtre garde-robe */
+  function openWardrobe(focus){
+    const d=document.createElement('div'); d.className='wardrobe';
+    const n=ITEMS.filter(isUnlocked).length;
+    d.innerHTML=`<div class="wr-box sheet tape" role="dialog" aria-label="Garde-robe">
+      <button class="wr-x" aria-label="Fermer">✕</button>
+      <h2><span class="yt">La garde-robe</span></h2>
+      <p class="muted" style="margin:0 0 6px">${n} / ${ITEMS.length} vêtements. Touche un vêtement pour l'enfiler (ou l'enlever).</p>
+      <div class="wr-stage">${lihamHTML('prof')}</div>
+      <div class="wr-grid">${ITEMS.map(it=>{const u=isUnlocked(it),on=state.equip[it.slot]===it.id;
+        return `<button class="wr-item ${u?'':'locked'} ${on?'on':''} ${focus===it.id?'focus':''}" data-id="${it.id}" ${u?'':'aria-disabled="true"'}>
+          <svg viewBox="0 0 ${it.vb[0]} ${it.vb[1]}">${it.svg}</svg><span>${u?it.name:'🔒 '+it.how}</span></button>`}).join('')}</div>
+      <div style="text-align:center;margin-top:10px"><button class="btn ghost small wr-undress">Tout enlever</button></div></div>`;
+    document.body.append(d);
+    const stage=d.querySelector('.wr-stage .liham');
+    const close=()=>{d.classList.add('out');setTimeout(()=>d.remove(),300);};
+    d.querySelector('.wr-x').onclick=close; d.onclick=e=>{if(e.target===d)close();};
+    d.querySelectorAll('.wr-item').forEach(b=>b.onclick=()=>{
+      const it=ITEMS.find(i=>i.id===b.dataset.id);
+      if(!isUnlocked(it)){ b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); return; }
+      state.equip[it.slot]=state.equip[it.slot]===it.id?null:it.id; save();
+      d.querySelectorAll('.wr-item').forEach(x=>{const i2=ITEMS.find(i=>i.id===x.dataset.id);x.classList.toggle('on',state.equip[i2.slot]===i2.id);});
+      redress(); stage.classList.remove('pop'); void stage.offsetWidth; stage.classList.add('pop');
+    });
+    d.querySelector('.wr-undress').onclick=()=>{state.equip={};save();d.querySelectorAll('.wr-item').forEach(x=>x.classList.remove('on'));redress();};
+  }
+
+  /* ---------- Le lore de Monsieur Liham ---------- */
+  const LORE=[
+    {t:'Le renvoi',need:null,txt:'Monsieur Liham, castor, 47 ans. Ancien prof à l\'Académie Royale des Castors. Renvoyé le jour où il a écrit $\\ln(-1)$ au tableau devant le Grand Conseil. Depuis, il donne des cours particuliers pour se racheter. Il dit qu\'il s\'en fiche. Il ment.'},
+    {t:'La lettre',need:'ln-exo',txt:'Une lettre est arrivée à l\'Académie : « Une élève a résolu 4 inéquations avec des ln sans pleurer. » Le Grand Conseil fronce les sourcils. Monsieur Liham ressort son nœud papillon du placard. Juste au cas où.'},
+    {t:'Le rival',need:'ch2',txt:''},
+    {t:'Le Grand Barrage',need:'ch3',txt:''},
+  ];
+
+  window.Liham={state,save,unlock,ITEMS,LORE,lihamHTML,redress,openWardrobe,isUnlocked,
+    flag:f=>!!state.flags[f],
+    quizFirstTry(id,ok){ if(id in state.quiz) return; state.quiz[id]=ok; save(); if(Object.values(state.quiz).filter(Boolean).length>=5) unlock('ln-quiz'); }};
+  document.addEventListener('DOMContentLoaded',()=>document.querySelectorAll('.wr-open').forEach(b=>b.onclick=()=>openWardrobe()));
+
+  /* ---------- Monsieur Liham (flottant) ---------- */
   const el=document.createElement('div');
-  el.id='castor'; el.className='sticker'; el.setAttribute('role','button'); el.setAttribute('aria-label','Le castor : clique-moi');
-  el.innerHTML='<img alt="Le castor prof" src="'+POSES.prof+'">';
+  el.id='castor'; el.className='sticker'; el.setAttribute('role','button'); el.setAttribute('aria-label','Monsieur Liham : clique-moi');
+  el.innerHTML=lihamHTML('prof');
   const bubble=document.createElement('div'); bubble.id='bubble'; bubble.className='off'; bubble.setAttribute('aria-live','polite');
   const canvas=document.createElement('canvas'); canvas.id='confetti';
   document.addEventListener('DOMContentLoaded',()=>document.body.append(canvas,el,bubble));
-  const img=()=>el.querySelector('img');
+  function setPose(p){ el.innerHTML=lihamHTML(p); }
 
   let bubbleTimer, poseTimer;
   function anim(cls,ms){ el.classList.remove('tap','wiggle','jump','sigh'); void el.offsetWidth; el.classList.add(cls); setTimeout(()=>el.classList.remove(cls),ms); }
-  function pose(p,ms){ clearTimeout(poseTimer); img().src=POSES[p]||POSES.prof; if(ms) poseTimer=setTimeout(()=>{img().src=POSES.prof;},ms); }
+  function pose(p,ms){ clearTimeout(poseTimer); if(el.firstChild.dataset.pose!==p) setPose(p); if(ms) poseTimer=setTimeout(()=>setPose('prof'),ms); }
   function say(text,ms=5000){
     clearTimeout(bubbleTimer);
     bubble.innerHTML=text; bubble.classList.remove('off');
@@ -62,7 +165,9 @@
   };
   let lastTip=-1;
   el.addEventListener('click',()=>{
-    if(Math.random()<.3){ confetti({mode:'point',x:60,y:innerHeight-90,n:40}); Castor.wiggle('Hé ! On touche pas aux fesses du prof. 😑'); return; }
+    state.clicks++; save();
+    if(state.clicks===7){ confetti({mode:'point',x:60,y:innerHeight-90,n:60}); Castor.wiggle('Bon. Tu as gagné. Mais tu le dis à personne. 😑'); unlock('secret'); return; }
+    if(Math.random()<.3){ confetti({mode:'point',x:60,y:innerHeight-90,n:40}); Castor.wiggle('Hé. On touche pas aux fesses du prof. 😑'); return; }
     const t=Castor.tips; if(!t.length) return Castor.tap('Je suis là si tu bloques.');
     let i; do{ i=Math.floor(Math.random()*t.length);}while(t.length>1&&i===lastTip); lastTip=i;
     Castor.tap(t[i]);
@@ -116,7 +221,7 @@
   /* ---------- La fête : danse des fesses + confettis ---------- */
   window.party=function({title='Validé !',sub='',big=false}={}){
     const d=document.createElement('div'); d.className='party';
-    d.innerHTML=`<img class="sticker" src="${POSES.fesses}" alt="Le castor danse"><h2><span class="mark y">${title}</span></h2>${sub?`<p>${sub}</p>`:''}<small>(touche pour fermer)</small>`;
+    d.innerHTML=`<div class="party-liham sticker">${lihamHTML('fesses','Monsieur Liham danse')}</div><h2><span class="mark y">${title}</span></h2>${sub?`<p>${sub}</p>`:''}<small>(touche pour fermer)</small>`;
     document.body.append(d); Castor.hide();
     requestAnimationFrame(()=>{ const m=d.querySelector('.mark'); setTimeout(()=>highlight(m),350); });
     confetti({mode:'cannons',n:big?220:150});
@@ -136,10 +241,9 @@
   window.renderMath=renderMath;
 
   /* ---------- Surligneur qui passe ---------- */
-  const PEN='<svg class="pen" viewBox="0 0 64 32" aria-hidden="true"><g transform="rotate(-28 32 16)"><rect x="14" y="9" width="40" height="14" rx="4" fill="#ff48a0" stroke="#151515" stroke-width="2"/><rect x="44" y="9" width="12" height="14" rx="3" fill="#2a2a2a" stroke="#151515" stroke-width="2"/><path d="M14 11 L4 14 L4 18 L14 21 Z" fill="#2a2a2a" stroke="#151515" stroke-width="2" stroke-linejoin="round"/><rect x="18" y="12" width="20" height="3" rx="1.5" fill="#fff" opacity=".45"/></g></svg>';
+  const _PEN='<svg class="pen" viewBox="0 0 64 32" aria-hidden="true"><g transform="rotate(-28 32 16)"><rect x="14" y="9" width="40" height="14" rx="4" fill="#ff48a0" stroke="#151515" stroke-width="2"/><rect x="44" y="9" width="12" height="14" rx="3" fill="#2a2a2a" stroke="#151515" stroke-width="2"/><path d="M14 11 L4 14 L4 18 L14 21 Z" fill="#2a2a2a" stroke="#151515" stroke-width="2" stroke-linejoin="round"/><rect x="18" y="12" width="20" height="3" rx="1.5" fill="#fff" opacity=".45"/></g></svg>';
   function highlight(m){
     if(!m||m.classList.contains('on')) return;
-    if(!reduce && m.getClientRects().length<=1){ m.insertAdjacentHTML('beforeend',PEN); const p=m.querySelector('.pen'); setTimeout(()=>p&&p.remove(),1000); }
     m.classList.add('on');
   }
   window.highlight=highlight;
@@ -163,7 +267,7 @@
       if(t.classList.contains('mark')) setTimeout(()=>highlight(t),150); else t.classList.add('on');
       io.unobserve(t);
     }),{threshold:.9});
-    window.observeMarks=r=>(r||document).querySelectorAll('.mark:not(.on),.uline:not(.on),.note-arrow:not(.on)').forEach(m=>io.observe(m));
+    window.observeMarks=r=>(r||document).querySelectorAll('.mark:not(.on),.uline:not(.on),.note-arrow:not(.on),.bigarrow:not(.on),.projo:not(.on),.yt:not(.on)').forEach(m=>io.observe(m));
     observeMarks(document);
   });
 

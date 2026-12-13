@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Logarithme népérien · Les cours du Castor</title>
+<title>Logarithme népérien · Monsieur Liham</title>
 <link rel="icon" href="../assets/castor.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Permanent+Marker&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@500;700&family=Permanent+Marker&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -15,12 +15,13 @@
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="logo" href="../"><img src="../assets/castor.webp" alt="">Castor</a>
+  <a class="logo" href="../"><img src="../assets/castor.webp" alt="">M. Liham</a>
   <span class="sp"></span>
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" data-view="lecon" aria-selected="true">1. Leçon</button>
     <button class="tab" role="tab" data-view="exo" aria-selected="false">2. L'exo 31</button>
   </nav>
+  <button class="wr-open" aria-label="Garde-robe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7a2 2 0 1 1 2-2c0 1-2 1.5-2 3l9 6.5c.8.6.4 1.5-.5 1.5h-17c-.9 0-1.3-.9-.5-1.5L12 8"/></svg></button>
   <button class="theme" aria-label="Changer de thème (clair/sombre)"></button>
 </div></header>
 
@@ -30,7 +31,7 @@
      SECTION LEÇON (diapo)
      ========================================================= -->
 <section id="lecon" class="view">
-  <div class="hero" style="padding-top:22px">
+  <div class="hero" style="padding-top:14px">
     <div>
       <p class="who">Chapitre · Logarithme népérien</p>
       <h1>Libérer <span class="mark">le x</span> coincé dans un ln ou une exp</h1>
@@ -44,11 +45,11 @@
 
       <!-- 1 -->
       <article class="slide sheet tape" style="--r:-0.6deg" data-say="Regarde les 4 inéquations : à chaque fois, le $x$ est enfermé dans un ln ou une exp. Notre boulot : le faire sortir.">
-        <div class="kicker reveal">Le vrai problème</div>
+        <span class="yt">Le problème</span><div class="kicker reveal">Le vrai problème</div>
         <h2 class="reveal">Le x est enfermé</h2>
         <p class="reveal">Dans ton exo, le $x$ n'est jamais tout seul. Il est coincé à l'intérieur :</p>
         <div class="reveal">$$\ln\!\Big(\tfrac{5x+1}{x-2}\Big)\leq 0 \qquad 3e^{2x}-9e^x\lt 0$$</div>
-        <p class="reveal">Pour résoudre, il faut <b>enlever le ln ou l'exp</b> sans casser l'inéquation. Toute la leçon tient en <span class="mark">3 règles et 1 recette</span>.</p>
+        <p class="reveal">Pour résoudre, il faut <span class="mark p"><b>enlever le ln ou l'exp</b> sans casser l'inéquation</span>. Toute la leçon tient en <span class="mark">3 règles et 1 recette</span>.</p>
         <div class="box rule reveal">Le ln et l'exp marchent comme une <b>clé et un cadenas</b> : l'un défait ce que fait l'autre.</div>
       </article>
 
@@ -56,7 +57,7 @@
       <article class="slide sheet tape" style="--r:0.5deg" data-say="$\ln$ et $\exp$ s'annulent. Comme mettre ses chaussettes puis les enlever : tu reviens au départ.">
         <div class="kicker reveal">Rappel express</div>
         <h2 class="reveal">ln, c'est quoi déjà ?</h2>
-        <p class="reveal">$e \approx 2{,}718$ est un <b>nombre</b> (comme $\pi$). $\ln(a)$ répond à la question : <i>« à quelle puissance je dois mettre $e$ pour obtenir $a$ ? »</i></p>
+        <p class="reveal"><span class="mark g">$e \approx 2{,}718$ est un <b>nombre</b></span> (comme $\pi$). $\ln(a)$ répond à la question : <i>« à quelle puissance je dois mettre $e$ pour obtenir $a$ ? »</i></p>
         <div class="grid2 reveal">
           <div class="box">$e^0=1$ donc $\boxed{\ln 1 = 0}$</div>
           <div class="box">$e^1=e$ donc $\boxed{\ln e = 1}$</div>
@@ -66,56 +67,60 @@
           <div class="q">Combien vaut $\ln(e^{5})$ ?</div>
           <div class="opts">
             <button class="opt" data-ok="1">5</button><button class="opt">$e^5$</button><button class="opt">1</button>
-          </div><div class="fb" data-good="Oui ! ln défait exp, il reste 5." data-bad="Non : ln et exp s'annulent, il reste juste l'exposant."></div>
+          </div><button class="cheat" type="button">🙈 je sais pas, montre-moi</button>
+          <div class="fb" data-good="Oui ! ln défait exp, il reste 5." data-bad="Non : ln et exp s'annulent, il reste juste l'exposant."></div>
         </div>
       </article>
 
       <!-- 3 -->
       <article class="slide sheet tape" style="--r:-0.4deg" data-say="Règle 1 : le ln ne mange QUE des nombres strictement positifs. Toujours vérifier ça en premier.">
-        <div class="kicker reveal">Règle n°1</div>
+        <span class="yt red">Règle n°1</span><div class="kicker reveal">Règle n°1</div>
         <h2 class="reveal">ln ne mange que du strictement positif</h2>
-        <div class="box rule reveal">$\ln(A)$ existe <b>seulement si</b> $A \gt 0$.<br>Donc avant tout : <span class="mark"><b>chercher où ce qu'il y a dans le ln est &gt; 0.</b></span> C'est le <i>domaine</i>.</div>
+        <div class="projo reveal"><div class="projo-bar"></div><div class="projo-screen"><div class="ptitle">Règle n°1</div>$\ln(A)$ existe <b>seulement si</b> $A \gt 0$.<br>Donc avant tout : <span class="mark"><b>chercher où ce qu'il y a dans le ln est &gt; 0.</b></span> C'est le <i>domaine</i>.</div></div>
         <div class="curve reveal" data-curves="ln"></div>
         <p class="reveal">Sur la courbe : pas de courbe à gauche de 0. Et :
           $\ln A \lt 0$ quand $0\lt A\lt 1$, &nbsp; $\ln A \gt 0$ quand $A\gt 1$.</p>
         <div class="quiz reveal" data-quiz>
           <div class="q">$\ln(x-3)$ existe pour…</div>
           <div class="opts"><button class="opt">tout x</button><button class="opt" data-ok="1">$x\gt 3$</button><button class="opt">$x\gt 0$</button></div>
+          <button class="cheat" type="button">🙈 je sais pas, montre-moi</button>
           <div class="fb" data-good="Exact : il faut x − 3 > 0, donc x > 3." data-bad="Regarde ce qu'il y a DANS le ln : x − 3. Il doit être > 0."></div>
         </div>
       </article>
 
       <!-- 4 -->
       <article class="slide sheet tape" style="--r:0.6deg" data-say="Règle 2, la plus importante. ln et exp sont croissantes : elles ne changent jamais le sens de l'inégalité.">
-        <div class="kicker reveal">Règle n°2 · la plus importante</div>
+        <span class="yt">La plus importante !!</span><div class="kicker reveal">Règle n°2 · la plus importante</div>
         <h2 class="reveal">ln et exp ne changent pas l'ordre</h2>
         <p class="reveal">Les deux fonctions <b>montent</b> tout le temps (strictement croissantes). Conséquence : si $a$ est plus petit que $b$, alors $\ln a$ est plus petit que $\ln b$. <span class="mark">Le classement est conservé.</span></p>
         <div class="curve reveal" data-curves="both"></div>
-        <div class="box rule reveal">
+        <div class="arrow-row reveal"><span class="bigarrow" style="--rot:8deg"></span>la règle qui fait tout</div>
+        <div class="projo reveal"><div class="projo-bar"></div><div class="projo-screen"><div class="ptitle">Règle n°2</div>
           Pour $a\gt 0$ et $b\gt 0$ :$$\ln a \lt \ln b \iff a \lt b$$
           Pour tous réels $a,b$ :$$e^{a} \lt e^{b} \iff a \lt b$$
-          <span class="muted">(pareil avec $\leq$, $\gt$, $\geq$, $=$)</span>
-        </div>
+          <span style="opacity:.7">(pareil avec $\leq$, $\gt$, $\geq$, $=$)</span>
+        </div></div>
         <p class="reveal">Donc quand tu as <b>ln des deux côtés</b> (ou exp des deux côtés), tu peux les <b>enlever</b> et <span class="mark y">garder le même signe</span>. Rien à retourner.</p>
         <div class="quiz reveal" data-quiz>
           <div class="q">Avec $x\gt 0$ : $\ln x \lt \ln 7 \iff$ ?</div>
           <div class="opts"><button class="opt" data-ok="1">$x\lt 7$</button><button class="opt">$x\gt 7$</button></div>
+          <button class="cheat" type="button">🙈 je sais pas, montre-moi</button>
           <div class="fb" data-good="Oui : on enlève les ln, le signe reste le même." data-bad="Non ! ln est croissante : le sens ne change PAS."></div>
         </div>
       </article>
 
       <!-- 5 -->
       <article class="slide sheet tape" style="--r:-0.5deg" data-say="Le déguisement : $0 = \ln 1$, $1 = \ln e$. Comme ça on a un ln des deux côtés, et on applique la règle 2.">
-        <div class="kicker reveal">Règle n°3</div>
+        <span class="yt white">Règle n°3</span><div class="kicker reveal">Règle n°3</div>
         <h2 class="reveal">Déguiser un nombre en ln (ou en exp)</h2>
         <p class="reveal">Problème : souvent tu as un ln d'un côté et un simple nombre de l'autre. Solution : <span class="mark"><b>déguiser le nombre</b></span>.</p>
-        <div class="box rule reveal">
+        <div class="projo reveal"><div class="projo-bar"></div><div class="projo-screen"><div class="ptitle">Les déguisements</div>
           $0=\ln 1 \qquad 1=\ln e \qquad k=\ln(e^{k})$ pour n'importe quel $k$<br>
           $k=e^{\ln k}$ <b>seulement si $k\gt 0$</b>
-        </div>
+        </div></div>
         <p class="reveal"><b>Exemple 1 :</b> $\ln x \leq 0 \iff \ln x \leq \ln 1 \iff 0\lt x \leq 1$ <span class="muted">(le $0\lt x$ vient du domaine)</span></p>
         <p class="reveal"><b>Exemple 2 :</b> $e^{x} \gt 5 \iff e^{x}\gt e^{\ln 5} \iff x \gt \ln 5$</p>
-        <div class="box trap reveal"><b>Piège :</b> $e^x$ est <b>toujours &gt; 0</b>. Donc $e^x\lt -2$ n'a aucune solution, et $e^x \gt -2$ est vrai pour tout $x$.</div>
+        <div class="box trap reveal"><span class="yt red sm" style="margin-right:6px">Piège</span> $e^x$ est <b>toujours &gt; 0</b>. Donc $e^x\lt -2$ n'a aucune solution, et $e^x \gt -2$ est vrai pour tout $x$.</div>
       </article>
 
       <!-- 6 -->
@@ -130,7 +135,7 @@
           <div class="box">$e^{a+b}=e^a\times e^b$</div>
           <div class="box">$e^{2x}=(e^{x})^2$</div>
         </div>
-        <div class="box trap reveal"><b>Piège classique :</b> $\ln(a+b)\neq \ln a+\ln b$. Le ln d'une somme ne se découpe pas.</div>
+        <div class="box trap reveal"><span class="yt red sm" style="margin-right:6px">Piège classique</span> $\ln(a+b)\neq \ln a+\ln b$. Le ln d'une somme ne se découpe pas.</div>
       </article>
 
       <!-- 7 -->
@@ -145,44 +150,49 @@
 
       <!-- 8 -->
       <article class="slide sheet tape" style="--r:0.5deg" data-say="Voilà LA recette. Les 4 questions de l'exo se font toutes avec elle. Prends-la en photo !">
-        <div class="kicker reveal">À retenir</div>
-        <h2 class="reveal">La recette du castor</h2>
-        <ol class="recipe reveal">
+        <span class="yt">Retiens ça</span><div class="kicker reveal">À retenir</div>
+        <h2 class="reveal">La recette de Monsieur Liham</h2>
+        <div class="arrow-row reveal"><span class="bigarrow" style="--rot:10deg"></span>prends-la en photo</div>
+        <div class="projo reveal"><div class="projo-bar"></div><div class="projo-screen">
+        <ol class="recipe">
           <li><b>Domaine</b> (s'il y a un ln) : ce qui est dans le ln doit être $\gt 0$.</li>
           <li><b>Isoler</b> le ln (ou l'exp) tout seul d'un côté. Si $e^x$ apparaît plusieurs fois : pose $X=e^x$.</li>
           <li><b>Déguiser</b> le nombre de l'autre côté : $0=\ln1$, $1=\ln e$, $k=e^{\ln k}$…</li>
           <li><b>Enlever</b> ln ou exp des deux côtés : même signe (règle 2). Résoudre, puis <b>croiser avec le domaine</b>.</li>
-        </ol>
-        <p class="reveal hand" style="color:var(--brown)">Bonus : teste une valeur à la calculatrice pour vérifier. <span class="uline">Toujours.</span></p>
+        </ol></div></div>
+        <p class="reveal hand" style="color:var(--red)">Bonus : teste une valeur à la calculatrice pour vérifier. <span class="uline">Toujours.</span></p>
       </article>
 
       <!-- 9 -->
       <article class="slide sheet tape" style="--r:-0.4deg" data-say="Les 4 erreurs qui font perdre le plus de points. La première, c'est d'oublier le domaine.">
-        <div class="kicker reveal">Attention</div>
+        <span class="yt red r">Attention !!</span><div class="kicker reveal">Attention</div>
         <h2 class="reveal">Les 4 pièges à éviter</h2>
-        <div class="box trap reveal"><b>1. Oublier le domaine.</b> Sans lui, tu donnes des solutions où le ln n'existe même pas.</div>
+        <div class="box trap reveal"><span class="mark p"><b>1. Oublier le domaine.</b></span> Sans lui, tu donnes des solutions où le ln n'existe même pas.</div>
         <div class="box trap reveal"><b>2. Multiplier par $(x-2)$</b> pour enlever une fraction dans une inéquation. Son signe change selon $x$ : on passe tout du même côté et on fait un <b>tableau de signes</b>.</div>
         <div class="box trap reveal"><b>3. Croire que $e$ est une inconnue.</b> $e\approx 2{,}718$ est un nombre, comme $\pi$.</div>
-        <div class="box trap reveal"><b>4. Oublier que $e^x\gt 0$.</b> C'est souvent ce qui débloque tout (question d).</div>
+        <div class="box trap reveal"><span class="mark"><b>4. Oublier que $e^x\gt 0$.</b></span> C'est souvent ce qui débloque tout (question d).</div>
       </article>
 
       <!-- 10 -->
       <article class="slide sheet tape" style="--r:0.3deg" data-say="Dernier check avant l'exo. Si tu as tout bon, tu es prête !">
-        <div class="kicker reveal">Mini-quiz</div>
+        <span class="yt white r">Quiz</span><div class="kicker reveal">Mini-quiz</div>
         <h2 class="reveal">Tu es prête ?</h2>
         <div class="quiz reveal" data-quiz>
           <div class="q">1. $\ln(x)\gt 1 \iff$ ?</div>
           <div class="opts"><button class="opt">$x\gt 1$</button><button class="opt" data-ok="1">$x\gt e$</button><button class="opt">$x\gt 0$</button></div>
+          <button class="cheat" type="button">🙈 je sais pas, montre-moi</button>
           <div class="fb" data-good="Oui : 1 = ln e, puis on enlève les ln." data-bad="Déguise le 1 : 1 = ln(e)."></div>
         </div>
         <div class="quiz reveal" data-quiz>
           <div class="q">2. $e^{x}\leq 4 \iff$ ?</div>
           <div class="opts"><button class="opt" data-ok="1">$x\leq \ln 4$</button><button class="opt">$x\leq e^4$</button><button class="opt">$x\geq \ln 4$</button></div>
+          <button class="cheat" type="button">🙈 je sais pas, montre-moi</button>
           <div class="fb" data-good="Parfait : 4 = e^(ln 4), et exp est croissante." data-bad="4 = e^(ln 4). Et exp est croissante : le sens reste le même."></div>
         </div>
         <div class="quiz reveal" data-quiz>
           <div class="q">3. $e^{x}\lt -1$ a combien de solutions ?</div>
           <div class="opts"><button class="opt" data-ok="1">Aucune</button><button class="opt">Une infinité</button><button class="opt">Une seule</button></div>
+          <button class="cheat" type="button">🙈 je sais pas, montre-moi</button>
           <div class="fb" data-good="Oui ! e^x est toujours positif." data-bad="Rappel : e^x est toujours > 0."></div>
         </div>
         <p class="reveal" style="margin-top:18px"><button class="btn" data-goto="exo">Go à l'exo 31 →</button></p>
@@ -202,7 +212,7 @@
      SECTION EXERCICE
      ========================================================= -->
 <section id="exo" class="view" hidden>
-  <div class="hero" style="padding-top:22px">
+  <div class="hero" style="padding-top:14px">
     <div>
       <p class="who">Résolution pas à pas</p>
       <h1>L'exercice 31</h1>
@@ -273,7 +283,7 @@
         <div class="st-title"><small>étape 4 (suite)</small>Résoudre sans tomber dans le piège</div>
         <div class="card sheet lined">
           <p class="think">Peut-on multiplier les deux côtés par $(x-2)$ ?</p>
-          <div class="box trap"><b>Non !</b> $x-2$ est parfois positif, parfois négatif : on ne sait pas s'il faut retourner le signe.</div>
+          <div class="box trap"><span class="yt red sm" style="margin-right:6px">Piège !</span><b>Non !</b> $x-2$ est parfois positif, parfois négatif : on ne sait pas s'il faut retourner le signe.</div>
           <p>On passe tout du même côté et on met au même dénominateur :</p>
           $$\begin{aligned}&\frac{5x+1}{x-2}-1\leq 0\\[4pt]\iff\ &\frac{5x+1-(x-2)}{x-2}\leq 0\\[4pt]\iff\ &\frac{4x+3}{x-2}\leq 0\end{aligned}$$
           <p>$4x+3=0\iff x=-\tfrac34$. Nouveau tableau :</p>
@@ -301,7 +311,7 @@
     <div class="stepnav"><button class="btn small" data-next>Étape suivante ↓</button><button class="btn ghost small" data-all>Tout afficher</button></div>
     <div class="answer sheet tape">
       <b>Solution a)</b> <span class="sol">$\mathcal S=\left[-\tfrac34\,;-\tfrac15\right[$</span>
-      <div class="tester" data-test="a"><span>Teste un $x$ :</span><input inputmode="decimal" placeholder="ex : -0,5"><button class="btn small">Vérifier</button><span class="res"></span></div>
+      <div class="tester" data-test="a"><span class="opt-tag">Facultatif : teste un x pour vérifier</span><button class="sign" type="button" aria-label="Changer le signe">±</button><input type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ex : -0,5"><button class="btn small run" type="button">Vérifier</button><button class="cheat" type="button">je sèche, donne-m'en un</button><span class="res"></span></div>
     </div>
   </div>
 
@@ -352,7 +362,7 @@
     <div class="stepnav"><button class="btn small" data-next>Étape suivante ↓</button><button class="btn ghost small" data-all>Tout afficher</button></div>
     <div class="answer sheet tape">
       <b>Solution b)</b> <span class="sol">$\mathcal S=\left]-\infty\,;-1-\sqrt{1+e}\right[\;\cup\;\left]-1+\sqrt{1+e}\,;+\infty\right[$</span>
-      <div class="tester" data-test="b"><span>Teste un $x$ :</span><input inputmode="decimal" placeholder="ex : 2"><button class="btn small">Vérifier</button><span class="res"></span></div>
+      <div class="tester" data-test="b"><span class="opt-tag">Facultatif : teste un x pour vérifier</span><button class="sign" type="button" aria-label="Changer le signe">±</button><input type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ex : 2"><button class="btn small run" type="button">Vérifier</button><button class="cheat" type="button">je sèche, donne-m'en un</button><span class="res"></span></div>
     </div>
   </div>
 
@@ -386,7 +396,7 @@
     <div class="stepnav"><button class="btn small" data-next>Étape suivante ↓</button><button class="btn ghost small" data-all>Tout afficher</button></div>
     <div class="answer sheet tape">
       <b>Solution c)</b> <span class="sol">$\mathcal S=\left[\ln\tfrac25\,;+\infty\right[$</span> <span class="muted">(ou $\left[-\ln\tfrac52;+\infty\right[$, c'est pareil)</span>
-      <div class="tester" data-test="c"><span>Teste un $x$ :</span><input inputmode="decimal" placeholder="ex : 0"><button class="btn small">Vérifier</button><span class="res"></span></div>
+      <div class="tester" data-test="c"><span class="opt-tag">Facultatif : teste un x pour vérifier</span><button class="sign" type="button" aria-label="Changer le signe">±</button><input type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ex : 0"><button class="btn small run" type="button">Vérifier</button><button class="cheat" type="button">je sèche, donne-m'en un</button><span class="res"></span></div>
     </div>
   </div>
 
@@ -424,7 +434,7 @@
     <div class="stepnav"><button class="btn small" data-next>Étape suivante ↓</button><button class="btn ghost small" data-all>Tout afficher</button></div>
     <div class="answer sheet tape">
       <b>Solution d)</b> <span class="sol">$\mathcal S=\left]-\infty\,;\ln 3\right[$</span>
-      <div class="tester" data-test="d"><span>Teste un $x$ :</span><input inputmode="decimal" placeholder="ex : 1"><button class="btn small">Vérifier</button><span class="res"></span></div>
+      <div class="tester" data-test="d"><span class="opt-tag">Facultatif : teste un x pour vérifier</span><button class="sign" type="button" aria-label="Changer le signe">±</button><input type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ex : 1"><button class="btn small run" type="button">Vérifier</button><button class="cheat" type="button">je sèche, donne-m'en un</button><span class="res"></span></div>
     </div>
   </div>
 
