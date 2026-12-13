@@ -109,8 +109,8 @@ svg.i { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-widt
 @keyframes fade { from { opacity: 0; } }
 
 /* Toast */
-#toast { position: fixed; top: calc(var(--safe-t) + 12px); left: 50%; transform: translateX(-50%) translateY(-120%); background: var(--btn); color: var(--on); padding: 10px 18px; border-radius: 999px; font-weight: 650; font-size: 14px; z-index: 60; transition: transform .3s cubic-bezier(.2,.8,.2,1); max-width: 90vw; text-align: center; }
-#toast.show { transform: translateX(-50%) translateY(0); }
+#toast { position: fixed; top: calc(var(--safe-t) + 12px); left: 50%; transform: translateX(-50%) translateY(-200%); opacity: 0; pointer-events: none; background: var(--btn); color: var(--on); padding: 10px 18px; border-radius: 999px; font-weight: 650; font-size: 14px; z-index: 60; transition: transform .3s cubic-bezier(.2,.8,.2,1), opacity .2s; max-width: 90vw; text-align: center; }
+#toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
 /* Listes */
 .list { border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--card); }
@@ -314,3 +314,35 @@ html[data-theme=cosy] .bubble.them { background: var(--card); box-shadow: var(--
 .lg.ok { background: #3fb87f; } .lg.mid { background: #e8b13c; } .lg.low { background: #d9534f; }
 .li > .lg { margin: 0 4px 0 2px; }
 #ligne .chips .chip { height: 30px; padding: 0 12px; font-size: 13px; }
+
+/* Board perso v2 : pages par bulle */
+.seg { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--card2); border: 1px solid var(--line); }
+.seg button { flex: 1; height: 36px; border-radius: 10px; font-size: 13px; color: var(--mute); font-weight: 600; white-space: nowrap; padding: 0 6px; }
+.seg button.on { background: var(--btn); color: var(--on); }
+.tile { margin-top: 0; padding: 14px; display: flex; flex-direction: column; gap: 4px; min-height: 104px; }
+.tile .tile-v { font-size: 24px; font-weight: 750; letter-spacing: -0.02em; margin-top: 6px; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.tile.ok { border-color: #3fb87f55; }
+.tile .q-step button { flex: 1; }
+.tile .q-step { display: flex; margin-left: 0; }
+.mini-map { width: 60px; height: 60px; flex: none; }
+.map .m-dot { fill: var(--line2); }
+.map .m-dot.ok { fill: #3fb87f; } .map .m-dot.mid { fill: #e8b13c; } .map .m-dot.low { fill: #d9534f; }
+.map-wrap { margin: 0 -8px; }
+.bub { text-align: left; margin-top: 0; padding: 14px; min-height: 96px; }
+.bub h3 { font-size: 16px; }
+.bub-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+.bub-head h1 { margin: 0; }
+.pill { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line2); font-size: 13px; font-weight: 600; }
+.rule { display: flex; gap: 12px; align-items: flex-start; margin-top: 8px; padding: 14px; line-height: 1.4; }
+.rule-n { width: 26px; height: 26px; border-radius: 50%; background: var(--btn); color: var(--on); font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.fact { margin-top: 8px; padding: 14px; }
+.fact summary { list-style: none; cursor: pointer; line-height: 1.4; }
+.fact summary::-webkit-details-marker { display: none; }
+.fact a { color: var(--fg); text-decoration: underline; }
+.vb { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-right: 8px; vertical-align: 2px; background: var(--card2); color: var(--mute); }
+.vb.ok { background: #3fb87f22; color: #3fb87f; } .vb.mid { background: #e8b13c22; color: #e8b13c; } .vb.low { background: #d9534f22; color: #d9534f; } .vb.myth { background: #9b7bd422; color: #9b7bd4; }
+.map .m-n.p-corps circle { fill: #3fb87f14; } .map .m-n.p-apparence circle { fill: #ff7a5914; } .map .m-n.p-esprit circle { fill: #5b8def14; } .map .m-n.p-avenir circle { fill: #e8b13c14; }
+.map .m-n.p-corps.none circle, .map .m-n.p-apparence.none circle, .map .m-n.p-esprit.none circle, .map .m-n.p-avenir.none circle { stroke: var(--line2); }
+html[data-theme=cosy] .map .m-n circle { fill: #fff; }
+html[data-theme=cosy] .seg { background: #fff; }
+.grid2 > .card, .grid2 > .tile, .grid2 > .bub { margin-top: 0 !important; }

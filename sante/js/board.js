@@ -1,5 +1,6 @@
-/* Board perso dans Forme : ligne du jour (quotas) + carte des branches.
-   Rien de sensible dans ce fichier (il est public) : les données restent sur le téléphone. */
+/* Board perso dans Forme : carte des bulles, une page par bulle, ligne du jour.
+   Rien de sensible dans ce fichier (il est public) : tes données restent sur le téléphone.
+   Le savoir (fiches sourcées) est dans js/savoir.js. */
 (function () {
   const A = App, S = A.S, { esc, ic, fmt, $ } = A;
   S.daily = S.daily || {}; S.mood = S.mood || [];
@@ -15,46 +16,75 @@
   const hm = (min) => { const h = Math.floor(min / 60), m = min % 60; return h ? `${h} h${m ? ' ' + String(m).padStart(2, '0') : ''}` : `${m} min`; };
   const hs = (h) => String(h).replace('.5', 'h30').replace(/^(\d+)$/, '$1 h');
   const lastDays = (n) => Array.from({ length: n }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (n - 1) + i); return A.dayKey(d); });
+  const lvl = (v, ok, mid) => (v == null || isNaN(v) ? 0 : v >= ok ? 2 : v >= mid ? 1 : -1);
+  const cls = (lv) => (lv === 2 ? 'ok' : lv === 1 ? 'mid' : lv === -1 ? 'low' : 'none');
+  const LVL_TXT = { ok: 'Sur la ligne', mid: 'Presque', low: 'À corriger', none: 'Pas de données' };
 
-  // ---------- État du jour ----------
+  // ---------- État d'un jour ----------
   function status(k = A.dayKey()) {
     const d = S.daily[k] || {}, G = S.settings.goals, t = A.food.dayTotal(k);
     const sl = S.sleep.find((s) => s.day === k);
     const plan = k === A.dayKey() ? A.todayPlan() : null;
     const trained = S.workouts.some((w) => A.dayKey(w.start) === k) || S.runs.some((r) => A.dayKey(r.start) === k);
     const type = typeOf(k), wq = WORK[type];
-    return {
+    const s = {
       type, sleep: sl ? sl.h : null, sleepOk: sl ? sl.h >= SLEEP : null,
       kcal: t.kcal, kcalOk: t.kcal >= G.kcal * 0.95, p: t.p, pOk: t.p >= G.p * 0.95,
-      plan, trained, rest: plan && plan.type === 'rest',
+      plan, trained, rest: !!(plan && plan.type === 'rest'),
       work: d.work || 0, workQ: wq, workOk: (d.work || 0) >= wq,
       am: !!d.am, pm: !!d.pm,
     };
+    s.done = [s.sleepOk, s.kcalOk, s.pOk, s.rest || s.trained, s.workOk, s.am && s.pm].filter(Boolean).length;
+    return s;
   }
 
-  // ---------- Carte d'accueil ----------
+  function qring(v, n) {
+    const r = 64, C = 2 * Math.PI * r, f = Math.min(1, v / n);
+    return `<div class="ring"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="${r}" style="stroke:var(--line)" stroke-width="10" fill="none"/>
+      <circle cx="75" cy="75" r="${r}" style="stroke:var(--ring)" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - f)}"/></svg>
+      <div class="c"><b>${v}/${n}</b><span class="mute xs">quotas</span></div></div>`;
+  }
+  // ---------- Accueil : carte compacte ----------
   function card() {
-    const k = A.dayKey(), s = status(k), d = S.daily[k] || {}, G = S.settings.goals;
-    const row = (ok, label, val, extra = '') => `<div class="q-row"><span class="q-dot ${ok === true ? 'ok' : ok === false ? 'no' : ''}">${ok ? ic('check') : ''}</span><span class="grow">${label}</span><span class="tnum small">${val}</span>${extra}</div>`;
-    const seance = s.rest ? 'Repos' : s.trained ? 'Faite' : s.plan ? (s.plan.type === 'run' ? 'Course facile' : esc(s.plan.day.name)) : 'Au choix';
-    const tips = d.tips;
-    return `<div class="card mt16 t-coach" id="ligne">
-      <div class="row between"><div class="eyebrow">Ligne du jour</div><button class="small link" data-act="nav" data-to="carte">Carte</button></div>
-      <div class="chips mt8 tm0">${TYPES.map(([v, l]) => `<button class="chip ${s.type === v ? 'on' : ''}" data-act="bd-type" data-v="${v}">${l}</button>`).join('')}</div>
-      <div class="q-list mt8">
-        ${row(s.sleepOk, 'Sommeil', `${s.sleep != null ? hs(s.sleep) : '—'} / 8h30`)}
-        ${row(s.kcalOk || null, 'Calories', `${fmt(s.kcal)} / ${fmt(G.kcal)}`)}
-        ${row(s.pOk || null, 'Protéines', `${fmt(s.p)} / ${G.p} g`)}
-        ${row(s.rest || s.trained || null, 'Séance', seance)}
-        ${row(s.workOk || null, 'Travail', `${hm(s.work)} / ${hm(s.workQ)}`, `<span class="q-step"><button data-act="bd-work" data-d="-30">−</button><button data-act="bd-work" data-d="30">+</button></span>`)}
-        ${row(s.am && s.pm || null, 'Peau', '', `<span class="q-step"><button class="${s.am ? 'on' : ''}" data-act="bd-skin" data-v="am">Matin</button><button class="${s.pm ? 'on' : ''}" data-act="bd-skin" data-v="pm">Soir</button></span>`)}
-      </div>
-      ${tips ? `<div class="mt16"><b>${esc(tips.focus)}</b><ul class="tips">${tips.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`
-        : `<button class="btn sm ghost block mt16" data-act="bd-tips" id="bd-tips">Consignes du jour</button>`}
-    </div>`;
+    const s = status(), d = S.daily[A.dayKey()] || {};
+    const focus = d.tips ? d.tips.focus : s.sleep == null ? 'Note ta nuit pour recevoir ta ligne du jour.' : 'Touche pour voir tes quotas.';
+    return `<div class="card tap mt16 t-coach row" style="gap:16px" data-act="nav" data-to="ligne" id="ligne-card">
+      <div class="ring-sm">${qring(s.done, 6)}</div>
+      <div class="grow"><div class="eyebrow">Ligne du jour · ${s.done}/6</div><div class="mt8" style="font-weight:600;line-height:1.35">${esc(focus)}</div></div>${ic('chev')}</div>
+      <button class="card tap mt16 row" style="gap:14px;width:100%;text-align:left" data-act="nav" data-to="carte">
+        <span class="mini-map">${miniMap()}</span><div class="grow"><div class="eyebrow">Mon board</div><div class="mute small mt8">9 bulles · ${branches().filter((b) => b.lv === -1).length} à corriger</div></div>${ic('chev')}</button>`;
   }
 
-  // ---------- Consignes du jour (Claude) ----------
+  // ---------- Page Ligne du jour ----------
+  A.route('ligne', () => {
+    const k = A.dayKey(), s = status(k), d = S.daily[k] || {}, G = S.settings.goals;
+    const tile = (ok, label, big, small, extra = '') => `<div class="card tile ${ok === true ? 'ok' : ok === false ? 'no' : ''}"><div class="row between"><div class="eyebrow">${label}</div><span class="q-dot ${ok ? 'ok' : ok === false ? 'no' : ''}">${ok ? ic('check') : ''}</span></div>
+      <div class="tile-v">${big}</div><div class="mute small">${small}</div>${extra}</div>`;
+    const seance = s.rest ? 'Repos' : s.trained ? 'Faite' : s.plan ? (s.plan.type === 'run' ? 'Course' : 'Muscu') : 'Libre';
+    const seanceSub = s.plan && s.plan.type === 'lift' ? esc(s.plan.day.name) : s.plan && s.plan.type === 'run' ? 'Facile, zone 2' : '';
+    return `
+      <div class="row between"><button class="icon-btn" data-act="back">${ic('back')}</button><div class="eyebrow">${A.dateFR(Date.now(), { weekday: 'long', day: 'numeric', month: 'long' })}</div><span style="width:44px"></span></div>
+      <h1 class="mt8">Ligne du jour</h1>
+      <div class="seg mt16">${TYPES.map(([v, l]) => `<button class="${s.type === v ? 'on' : ''}" data-act="bd-type" data-v="${v}">${l}</button>`).join('')}</div>
+      <div class="card mt16 t-coach">
+        ${d.tips ? `<div class="eyebrow">La priorité</div><h3 class="mt8" style="font-size:19px;line-height:1.3">${esc(d.tips.focus)}</h3><ul class="tips">${d.tips.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`
+          : `<div class="eyebrow">La priorité</div><div class="mute small mt8">${s.sleep == null ? 'Note ta nuit : tes consignes se calculent toutes seules ensuite.' : 'Tes consignes, calculées à partir de ta nuit, de tes repas et de ta dernière séance.'}</div>
+             <button class="btn sm block mt16" data-act="bd-tips" id="bd-tips">Calculer mes consignes</button>`}
+      </div>
+      <div class="grid2 mt16">
+        ${tile(s.sleepOk, 'Sommeil', s.sleep != null ? hs(s.sleep) : '—', 'objectif 8h30', s.sleep == null ? `<button class="btn sm ghost block mt8" data-act="nav" data-to="home">Noter</button>` : '')}
+        ${tile(s.trained || s.rest || null, 'Séance', seance, seanceSub)}
+        ${tile(s.kcalOk || null, 'Calories', fmt(s.kcal), `sur ${fmt(G.kcal)} kcal`)}
+        ${tile(s.pOk || null, 'Protéines', fmt(s.p) + ' g', `sur ${G.p} g`)}
+        ${tile(s.workOk || null, 'Travail', hm(s.work), `sur ${hm(s.workQ)}`, `<div class="q-step mt8"><button data-act="bd-work" data-d="-30">− 30</button><button data-act="bd-work" data-d="30">+ 30</button></div>`)}
+        ${tile(s.am && s.pm || null, 'Peau', `${(s.am ? 1 : 0) + (s.pm ? 1 : 0)}/2`, 'matin et soir', `<div class="q-step mt8"><button class="${s.am ? 'on' : ''}" data-act="bd-skin" data-v="am">Matin</button><button class="${s.pm ? 'on' : ''}" data-act="bd-skin" data-v="pm">Soir</button></div>`)}
+      </div>
+      <div class="card mt16"><div class="eyebrow">Les deux ancres</div>
+        <div class="q-row mt8"><span class="grow">Lever</span><b>${s.type === 'we' ? '8 h 30 max' : '7 h'}</b></div>
+        <div class="q-row"><span class="grow">Au lit, écran coupé</span><b>${s.type === 'we' ? '23 h 45' : '22 h 15'}</b></div></div>`;
+  });
+
+  // ---------- Consignes du jour ----------
   let ligne = null;
   async function loadLigne() {
     if (ligne) return ligne;
@@ -74,7 +104,7 @@ ${await loadLigne()}
 
 Règles de réponse :
 - Tutoiement, phrases courtes, zéro morale, zéro délai, jamais d'horaires heure par heure (seulement les deux ancres si utile).
-- Appuie-toi sur ses chiffres réels (nuit, repas d'hier, dernière séance, progression). S'il manque une donnée, ne l'invente pas.
+- Appuie-toi sur ses chiffres réels (nuit, repas d'hier, dernière séance, progression, moral). S'il manque une donnée, ne l'invente pas.
 - focus : une phrase, la priorité du jour. items : 2 à 4 consignes concrètes et faisables aujourd'hui (quoi, combien).
 - Jamais le mot « IA », pas d'emoji étoile, jamais la tournure « ce n'est pas X, c'est Y ».`;
       const txt = `${A.coachData()}
@@ -82,21 +112,20 @@ Règles de réponse :
 AUJOURD'HUI : jour de type « ${TYPES.find((t) => t[0] === s.type)[1]} ». Nuit : ${s.sleep != null ? s.sleep + ' h' : 'pas encore notée'}. Séance prévue : ${s.rest ? 'repos' : s.plan ? (s.plan.type === 'run' ? 'course facile' : s.plan.day.name) : 'aucune'}${s.trained ? ' (déjà faite)' : ''}. Quota de travail : ${hm(s.workQ)}.`;
       const r = await A.ai.ask({ system: sys, content: [{ type: 'text', text: txt }], schema: TIPS, maxTokens: 4000 });
       day(k).tips = { ts: Date.now(), focus: r.focus, items: r.items.slice(0, 4) }; A.save();
-      if (location.hash === '' || location.hash === '#home') A.render(true);
+      if (/^#?(home|ligne)?$/.test(location.hash.replace('#', '')) || location.hash === '#ligne') A.render(true);
     } catch (e) {
       if (!auto) A.toast(e.message, 4000);
-      const b2 = $('#bd-tips'); if (b2) { b2.disabled = false; b2.textContent = 'Consignes du jour'; }
+      const b2 = $('#bd-tips'); if (b2) { b2.disabled = false; b2.textContent = 'Calculer mes consignes'; }
     }
     busy = false;
   }
-  // Calcul automatique une fois par jour, dès que la nuit est notée
   A.route('home:after', () => {
     const k = A.dayKey(), d = S.daily[k] || {};
     if (S.settings.apiKey && !d.tips && !d.tried && S.sleep.some((s) => s.day === k)) { day(k).tried = 1; A.save(); tips(true); }
   });
 
   A.act({
-    'bd-type': (el) => { day().type = el.dataset.v; delete day().tips; A.save(); A.render(true); },
+    'bd-type': (el) => { day().type = el.dataset.v; delete day().tips; delete day().tried; A.save(); A.render(true); },
     'bd-work': (el) => { const d = day(); d.work = Math.max(0, (d.work || 0) + +el.dataset.d); A.save(); A.render(true); },
     'bd-skin': (el) => { const d = day(); d[el.dataset.v] = !d[el.dataset.v]; A.save(); A.render(true); },
     'bd-tips': () => tips(false),
@@ -111,68 +140,103 @@ AUJOURD'HUI : jour de type « ${TYPES.find((t) => t[0] === s.type)[1]} ». Nuit 
 MENTAL (derniers relevés) : ${m.join(' ; ') || 'non noté'}`;
   }
 
-  // ---------- Carte ----------
+  // ---------- Les 9 bulles ----------
+  const POLES = { corps: 'Corps', apparence: 'Apparence', esprit: 'Esprit', avenir: 'Avenir' };
   function branches() {
-    const days7 = lastDays(7);
-    const sl = S.sleep.filter((s) => days7.includes(s.day)), avgS = sl.length ? sl.reduce((m, s) => m + s.h, 0) / sl.length : null;
-    const kd = days7.map((k) => A.food.dayTotal(k)).filter((t) => t.kcal > 0);
+    const d7 = lastDays(7), G = S.settings.goals;
+    const sl = S.sleep.filter((s) => d7.includes(s.day)), avgS = sl.length ? sl.reduce((m, s) => m + s.h, 0) / sl.length : null;
+    const good = sl.filter((s) => s.h >= SLEEP).length;
+    const kd = d7.map((k) => A.food.dayTotal(k)).filter((t) => t.kcal > 0);
     const avgK = kd.length ? kd.reduce((m, t) => m + t.kcal, 0) / kd.length : null, avgP = kd.length ? kd.reduce((m, t) => m + t.p, 0) / kd.length : null;
+    const wts = S.weights.slice().sort((a, b) => a.ts - b.ts), w1 = wts[wts.length - 1], w0 = wts.find((w) => w.ts >= Date.now() - 21 * 864e5);
+    const trend = w1 && w0 && w1 !== w0 ? (w1.kg - w0.kg) / Math.max(1, (w1.ts - w0.ts) / (7 * 864e5)) : null;
     const wk0 = A.startOfWeek();
-    const sess = S.workouts.filter((w) => w.start >= wk0).length + S.runs.filter((r) => r.start >= wk0).length;
+    const lifts = S.workouts.filter((w) => w.start >= wk0), runs = S.runs.filter((r) => r.start >= wk0);
     const planned = Object.values(S.program.week || {}).filter((v) => v && v !== 'rest').length;
-    const tracked = days7.filter((k) => S.daily[k]);
+    const elapsed = Object.entries(S.program.week || {}).filter(([wd, v]) => v && v !== 'rest' && ((+wd + 6) % 7) <= ((new Date().getDay() + 6) % 7)).length;
+    const vol = lifts.reduce((m, w) => m + A.train.wVol(w), 0) / 1000, km = runs.reduce((m, r) => m + r.dist, 0) / 1000;
+    const tracked = d7.filter((k) => S.daily[k]);
     const work = tracked.reduce((m, k) => m + (S.daily[k].work || 0), 0), workQ = tracked.reduce((m, k) => m + WORK[typeOf(k)], 0);
-    const skin = tracked.filter((k) => S.daily[k].pm).length, skinN = tracked.length;
+    const pm = tracked.filter((k) => S.daily[k].pm).length, am = tracked.filter((k) => S.daily[k].am).length;
     const mood = S.mood[S.mood.length - 1];
-    const lvl = (v, ok, mid) => (v == null ? 0 : v >= ok ? 2 : v >= mid ? 1 : -1);
-    const G = S.settings.goals;
     return [
-      { id: 'corps', n: 'Corps', lv: Math.min(lvl(avgS, SLEEP, 7.5), lvl(avgK, G.kcal * 0.95, G.kcal * 0.85)),
-        m: [['Sommeil moyen (7 j)', avgS != null ? hs(Math.round(avgS * 2) / 2) : '—'], ['Calories moyennes', avgK != null ? fmt(avgK) + ' kcal' : '—'], ['Protéines moyennes', avgP != null ? fmt(avgP) + ' g' : '—'], ['Séances cette semaine', `${sess} / ${planned}`]],
-        r: ['Sommeil 8h30 minimum : c\'est le levier n°1 cette année.', '2 840 kcal, 140 g de protéines. À la cantine : resservir le féculent, tous les laitages, pain en plus.', 'Salle + 2 courses faciles (zone 2) par semaine.', 'Chambre à 16-19 °C pour dormir.'] },
-      { id: 'apparence', n: 'Apparence', lv: skinN ? lvl(skin / skinN, 0.85, 0.5) : 0,
-        m: [['Routine du soir (7 j)', skinN ? `${skin} / ${skinN} j` : '—']],
-        r: ['Soir : nettoyant doux + crème hydratante. Matin : crème (SPF 50 si longtemps dehors).', 'Rasage : lame propre, sens du poil, une passe, crème après.', 'Gua sha : pas prioritaire. La mâchoire suit le taux de graisse.'] },
-      { id: 'mental', n: 'Mental', lv: mood ? lvl(Math.min(mood.e, mood.m, 10 - mood.s), 7, 5) : 0, mood: true,
+      { id: 'sommeil', n: 'Sommeil', p: 'corps', cats: ['sommeil'], lv: lvl(avgS, SLEEP, 7.5),
+        m: [['Moyenne 7 j', avgS != null ? hs(Math.round(avgS * 2) / 2) : '—'], ['Nuits à 8h30+', sl.length ? `${good}/${sl.length}` : '—'], ['Lever', '7 h'], ['Au lit', '22 h 15']],
+        r: ['8 h 30 minimum par nuit : le levier n°1 cette année.', 'Lever à heure fixe, même le week-end (8 h 30 max).', 'Chambre à 16-19 °C, téléphone hors du lit.'] },
+      { id: 'nutrition', n: 'Nutrition', p: 'corps', cats: ['diete', 'macros', 'complements', 'boissons', 'cantine', 'cuisine'], lv: Math.min(lvl(avgK, G.kcal * 0.95, G.kcal * 0.85), avgP == null ? 0 : lvl(avgP, G.p * 0.95, G.p * 0.8)),
+        m: [['Calories moy.', avgK != null ? fmt(avgK) : '—'], ['Protéines moy.', avgP != null ? fmt(avgP) + ' g' : '—'], ['Poids', w1 ? fmt(w1.kg, 1) + ' kg' : '—'], ['Tendance', trend != null ? (trend >= 0 ? '+' : '') + fmt(trend, 2) + ' kg/sem' : '—']],
+        r: [`${fmt(G.kcal)} kcal et ${G.p} g de protéines par jour, prise visée +0,25 kg/semaine.`, 'Cantine : resservir le féculent, tous les laitages, pain en plus.', 'Repas léger → shaker lait + avoine + beurre de cacahuète.'] },
+      { id: 'entrainement', n: 'Entraînement', p: 'corps', cats: ['entrainement', 'course', 'recup', 'hormones'], lv: elapsed ? lvl((lifts.length + runs.length) / elapsed, 1, 0.6) : 0,
+        m: [['Séances semaine', `${lifts.length + runs.length}/${planned}`], ['Volume muscu', fmt(vol, 1) + ' t'], ['Course', fmt(km, 1) + ' km'], ['Programme', 'V3']],
+        r: ['4 muscu + 2 courses faciles par semaine.', 'Note charges et reps : on monte quand toutes les séries touchent le haut de la plage.', 'Course en zone 2 : tu dois pouvoir parler en phrases.'] },
+      { id: 'visage', n: 'Visage & peau', p: 'apparence', cats: ['visage', 'peau', 'cheveux', 'dents'], lv: tracked.length ? lvl(pm / tracked.length, 0.85, 0.5) : 0,
+        m: [['Routine soir', tracked.length ? `${pm}/${tracked.length} j` : '—'], ['Routine matin', tracked.length ? `${am}/${tracked.length} j` : '—']],
+        r: ['Soir : nettoyant doux + crème hydratante. Matin : crème, SPF 50 si longtemps dehors.', 'Rasage : lame propre, sens du poil, une passe, crème après.'] },
+      { id: 'style', n: 'Style & hygiène', p: 'apparence', cats: ['posture', 'style', 'hygiene'], lv: 0,
+        m: [['Photo du mois', '—']],
+        r: ['Une photo par mois (face, dos, profil, même lumière) pour suivre le glow up.'] },
+      { id: 'mental', n: 'Mental', p: 'esprit', cats: ['mental'], mood: true, lv: mood ? lvl(Math.min(mood.e, mood.m, 10 - mood.s), 7, 5) : 0,
         m: mood ? [['Énergie', mood.e + '/10'], ['Motivation', mood.m + '/10'], ['Stress', mood.s + '/10'], ['Relevé', A.dateFR(mood.ts, { day: 'numeric', month: 'short' })]] : [['Dernier relevé', '—']],
         r: ['Énergie basse 2 semaines de suite : on regarde d\'abord le sommeil, puis les calories.', 'Mauvaise journée : moitié du travail, séance courte, rien d\'autre ne saute.'] },
-      { id: 'travail', n: 'Travail', lv: lvl(workQ ? work / workQ : null, 0.9, 0.6),
-        m: [['Travail (7 j)', workQ ? `${hm(work)} / ${hm(workQ)}` : '—'], ['Quota aujourd\'hui', hm(WORK[typeOf()])]],
+      { id: 'travail', n: 'Travail', p: 'esprit', cats: ['travail'], lv: workQ ? lvl(work / workQ, 0.9, 0.6) : 0,
+        m: [['7 derniers jours', workQ ? hm(work) : '—'], ['Quota sur ces jours', workQ ? hm(workQ) : '—'], ['Aujourd\'hui', hm(WORK[typeOf()])]],
         r: ['Quotas en heures réelles, placées quand tu veux.', 'Cours 1 h · Week-end 7 h · Vacances 8 h · Stage 1 h.', 'Le sommeil passe avant le quota.'] },
-      { id: 'argent', n: 'Argent', lv: 0,
-        m: [['Suivi', 'Board perso (privé)']],
-        r: ['Le détail reste dans ton board perso, hors de l\'appli.'] },
-      { id: 'admin', n: 'Admin', lv: 0,
-        m: [['Bac', 'Fin d\'année'], ['Stage', '2 mois et plus'], ['Permis', 'Heures dès janvier']],
+      { id: 'argent', n: 'Argent', p: 'avenir', cats: [], lv: 0,
+        m: [['Suivi', 'Board perso']],
+        r: ['Le détail de ton argent reste dans ton board perso privé, hors de l\'appli.', 'Phase 2 : budget mensuel posé et une part d\'épargne fixe dès le premier revenu régulier.'] },
+      { id: 'admin', n: 'Admin', p: 'avenir', cats: [], lv: 0,
+        m: [['Bac', 'Fin d\'année'], ['Stage', '2 mois et +'], ['Permis', 'Dès janvier']],
         r: [] },
     ];
   }
+
+  // ---------- Carte ----------
+  function layout(B, cx, cy, R) {
+    return B.map((b, i) => { const a = (-90 + i * (360 / B.length)) * Math.PI / 180; return { ...b, x: cx + R * Math.cos(a), y: cy + R * Math.sin(a) }; });
+  }
+  function miniMap() {
+    const pos = layout(branches(), 30, 30, 21);
+    return `<svg viewBox="0 0 60 60" class="map">${pos.map((p) => `<line x1="30" y1="30" x2="${p.x}" y2="${p.y}" class="m-l"/>`).join('')}<circle cx="30" cy="30" r="7" class="m-c"/>${pos.map((p) => `<circle cx="${p.x}" cy="${p.y}" r="5" class="m-dot ${cls(p.lv)} p-${p.p}"/>`).join('')}</svg>`;
+  }
   A.route('carte', () => {
-    const B = branches(), cx = 180, cy = 180, R = 122;
-    const pos = B.map((b, i) => { const a = (-90 + i * 60) * Math.PI / 180; return { ...b, x: cx + R * Math.cos(a), y: cy + R * Math.sin(a) }; });
-    const P = Object.fromEntries(pos.map((p) => [p.id, p]));
-    const flow = [['corps', 'apparence'], ['mental', 'travail'], ['travail', 'argent']];
-    const cls = (lv) => (lv === 2 ? 'ok' : lv === 1 ? 'mid' : lv === -1 ? 'low' : 'none');
+    const B = branches(), cx = 190, cy = 190, R = 138;
+    const pos = layout(B, cx, cy, R);
+    const label = (n) => { const w = n.split(' '); return w.length > 1 && n.length > 10 ? [w.slice(0, -1).join(' '), w[w.length - 1]] : [n]; };
     return `
       <div class="row between"><button class="icon-btn" data-act="back">${ic('back')}</button><div class="eyebrow">Phase 1 · Internat</div><span style="width:44px"></span></div>
-      <h1 class="mt8">Carte</h1>
-      <div class="card mt16 map-card"><svg viewBox="0 0 360 360" class="map">
+      <h1 class="mt8">Mon board</h1>
+      <div class="map-wrap mt16"><svg viewBox="0 0 380 380" class="map">
         ${pos.map((p) => `<line x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}" class="m-l"/>`).join('')}
-        ${flow.map(([a, b]) => `<path d="M${P[a].x},${P[a].y} Q${cx},${cy} ${P[b].x},${P[b].y}" class="m-f"/>`).join('')}
-        <g><circle cx="${cx}" cy="${cy}" r="44" class="m-c"/><text x="${cx}" y="${cy + 6}" class="m-ct">Moi</text></g>
-        ${pos.map((p) => `<g class="m-n ${cls(p.lv)}" data-act="bd-node" data-id="${p.id}"><circle cx="${p.x}" cy="${p.y}" r="38"/><text x="${p.x}" y="${p.y + 5}">${p.n}</text></g>`).join('')}
-      </svg>
-      <div class="row mt8 xs mute" style="gap:14px;justify-content:center"><span><i class="lg ok"></i>Sur la ligne</span><span><i class="lg mid"></i>Presque</span><span><i class="lg low"></i>À corriger</span></div></div>
-      <div class="list mt16">${pos.map((p) => `<div class="li" data-act="bd-node" data-id="${p.id}"><span class="lg ${cls(p.lv)}"></span><div class="grow"><h3 style="font-size:15px">${p.n}</h3><div class="mute small">${p.m.map((x) => `${x[0]} : ${x[1]}`).slice(0, 2).join(' · ')}</div></div>${ic('chev')}</div>`).join('')}</div>`;
+        <circle cx="${cx}" cy="${cy}" r="40" class="m-c"/><text x="${cx}" y="${cy + 6}" class="m-ct">Moi</text>
+        ${pos.map((p) => { const L = label(p.n); return `<g class="m-n ${cls(p.lv)} p-${p.p}" data-act="nav" data-to="b/${p.id}"><circle cx="${p.x}" cy="${p.y}" r="34"/>${L.map((t, i) => `<text x="${p.x}" y="${p.y + 4 + (i - (L.length - 1) / 2) * 13}">${esc(t)}</text>`).join('')}</g>`; }).join('')}
+      </svg></div>
+      <div class="row xs mute" style="gap:14px;justify-content:center;flex-wrap:wrap"><span><i class="lg ok"></i>Sur la ligne</span><span><i class="lg mid"></i>Presque</span><span><i class="lg low"></i>À corriger</span><span><i class="lg"></i>Pas de données</span></div>
+      ${Object.entries(POLES).map(([pk, pn]) => `<h2>${pn}</h2><div class="grid2">${B.filter((b) => b.p === pk).map((b) => `<button class="card tap bub p-${pk}" data-act="nav" data-to="b/${b.id}"><span class="lg ${cls(b.lv)}"></span><h3 class="mt8">${esc(b.n)}</h3><div class="mute small">${esc(b.m[0][1])}</div></button>`).join('')}</div>`).join('')}`;
   });
+
+  // ---------- Page d'une bulle ----------
+  const V = { Solide: 'ok', Moyen: 'mid', Faible: 'weak', Mythe: 'myth', Risque: 'low' };
+  const savoir = (b) => (window.SAVOIR || []).filter((x) => b.cats.includes(x.cat));
+  const filt = {};
+  A.route('b', (id) => {
+    const B = branches(), b = B.find((x) => x.id === id) || B[0];
+    const all = savoir(b), f = filt[b.id] || 'now';
+    const list = all.filter((x) => (f === 'now' ? x.ph !== '2' && x.v !== 'Mythe' : f === 'p2' ? x.ph === '2' : f === 'myth' ? x.v === 'Mythe' || x.v === 'Risque' : true));
+    const k = cls(b.lv);
+    return `
+      <div class="row between"><button class="icon-btn" data-act="back">${ic('back')}</button><div class="eyebrow">${POLES[b.p]}</div><span style="width:44px"></span></div>
+      <div class="bub-head p-${b.p}"><h1>${esc(b.n)}</h1><span class="pill ${k}"><i class="lg ${k}"></i>${LVL_TXT[k]}</span></div>
+      <div class="grid2 mt16">${b.m.map((x) => `<div class="card tile"><div class="eyebrow">${esc(x[0])}</div><div class="tile-v">${esc(x[1])}</div></div>`).join('')}</div>
+      ${b.mood ? `<button class="btn block mt16" data-act="bd-mood">Noter comment je me sens</button>` : ''}
+      ${b.r.length ? `<h2>La ligne</h2><div class="col">${b.r.map((x, i) => `<div class="card rule"><span class="rule-n">${i + 1}</span><div>${esc(x)}</div></div>`).join('')}</div>` : ''}
+      ${all.length ? `<h2>À savoir <span class="mute small">(${all.length} fiches)</span></h2>
+        <div class="seg">${[['now', 'À faire'], ['p2', 'L\'an prochain'], ['myth', 'Mythes'], ['all', 'Tout']].map(([v, l]) => `<button class="${f === v ? 'on' : ''}" data-act="bd-f" data-id="${b.id}" data-v="${v}">${l}</button>`).join('')}</div>
+        <div class="col mt16">${list.map((x) => `<details class="card fact"><summary><span class="vb ${V[x.v] || 'weak'}">${esc(x.v)}</span><b>${esc(x.t)}</b><div class="small mt8">${esc(x.do)}</div></summary>
+          <div class="small mute mt8">${esc(x.why)}</div>${(x.src || []).length ? `<div class="xs mt8">${x.src.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">Source ${i + 1}</a>`).join(' · ')}</div>` : ''}</details>`).join('') || '<div class="card empty">Rien dans ce filtre.</div>'}</div>` : ''}`;
+  });
+
   A.act({
-    'bd-node': (el) => {
-      const b = branches().find((x) => x.id === el.dataset.id); if (!b) return;
-      A.sheet(`<h3 style="font-size:20px">${b.n}</h3>
-        <div class="q-list mt16">${b.m.map((x) => `<div class="q-row"><span class="grow mute">${x[0]}</span><b class="tnum">${esc(x[1])}</b></div>`).join('')}</div>
-        ${b.mood ? `<button class="btn block mt16" data-act="bd-mood">Noter comment je me sens</button>` : ''}
-        ${b.r.length ? `<h2 style="margin-top:22px">Règles actives</h2><ul class="tips">${b.r.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`);
-    },
+    'bd-f': (el) => { filt[el.dataset.id] = el.dataset.v; A.render(true); },
     'bd-mood': () => {
       const sc = (k, l) => `<div class="mt16"><div class="small mute">${l}</div><div class="chips mt8 tm0">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((v) => `<button class="chip" data-act="bd-mv" data-k="${k}" data-v="${v}">${v}</button>`).join('')}</div></div>`;
       A.sheet(`<h3 style="font-size:20px">Comment tu te sens cette semaine ?</h3>${sc('e', 'Énergie')}${sc('m', 'Motivation')}${sc('s', 'Stress')}
@@ -184,7 +248,7 @@ MENTAL (derniers relevés) : ${m.join(' ; ') || 'non noté'}`;
       const v = (k) => { const c = document.querySelector(`#sheet .chip.on[data-k="${k}"]`); return c ? +c.dataset.v : null; };
       const e = v('e'), m = v('m'), s = v('s'); if (!e || !m || !s) return A.toast('Choisis les 3 notes');
       S.mood.push({ ts: Date.now(), e, m, s, t: ($('#bd-mt').value || '').trim() }); A.save();
-      document.querySelector('#sheet [data-act="sheet-close"]').click(); A.render(true); A.toast('Noté');
+      A.closeSheet(); A.render(true); A.toast('Noté');
     },
   });
 

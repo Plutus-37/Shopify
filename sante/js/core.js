@@ -319,7 +319,7 @@
     v.innerHTML = fn(...current.args) || '';
     if (!keepScroll) { v.classList.remove('view-enter'); void v.offsetWidth; v.classList.add('view-enter'); window.scrollTo(0, 0); }
     else window.scrollTo(0, y);
-    const tab = { home: 'home', train: 'train', workout: 'train', ex: 'train', lib: 'train', program: 'train', session: 'train', run: 'train', runs: 'train', rundetail: 'train', food: 'food', stats: 'stats', reglages: 'home', coach: 'home', carte: 'home', timer: 'timer' }[current.name] || 'home';
+    const tab = { home: 'home', train: 'train', workout: 'train', ex: 'train', lib: 'train', program: 'train', session: 'train', run: 'train', runs: 'train', rundetail: 'train', food: 'food', stats: 'stats', reglages: 'home', coach: 'home', carte: 'home', ligne: 'home', b: 'home', timer: 'timer' }[current.name] || 'home';
     $$('#tabs a').forEach((a) => a.classList.toggle('on', a.dataset.tab === tab));
     const after = routes[current.name + ':after']; if (after) after(...current.args);
   }

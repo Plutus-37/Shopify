@@ -1,0 +1,1 @@
+window.SAVOIR = [{"t":"Test","v":"Solide","do":"Faire x.","why":"Parce que.","ph":"12","src":["https://example.org"],"cat":"sommeil"},{"t":"Mythe test","v":"Mythe","do":"Ignorer.","why":"Faux.","ph":"12","src":[],"cat":"sommeil"}];
