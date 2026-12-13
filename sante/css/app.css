@@ -284,3 +284,33 @@ html[data-theme=cosy] .bubble.them { background: var(--card); box-shadow: var(--
 .ring-sm .ring .c b { font-size: 21px; }
 .wk-today { margin: 0 -10px; padding-left: 10px !important; padding-right: 10px !important; border-radius: 12px; background: var(--card2); border-bottom-color: transparent !important; }
 .eyebrow svg.i { width: 12px; height: 12px; vertical-align: -1px; }
+
+/* Board perso : ligne du jour + carte */
+.chips.tm0 { margin-top: 8px; }
+.q-list { display: flex; flex-direction: column; }
+.q-row { display: flex; align-items: center; gap: 10px; min-height: 40px; border-bottom: 1px solid var(--line); font-size: 15px; }
+.q-row:last-child { border-bottom: 0; }
+.q-dot { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--line2); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.q-dot.ok { background: var(--accent); border-color: var(--accent); color: var(--on); }
+.q-dot.no { border-color: #d9534f; }
+.q-dot .i { width: 13px; height: 13px; stroke-width: 3; }
+.q-step { display: inline-flex; gap: 6px; margin-left: 4px; }
+.q-step button { min-width: 34px; height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line2); font-size: 13px; color: var(--fg); }
+.q-step button.on { background: var(--btn); color: var(--on); border-color: var(--btn); }
+.tips { margin: 8px 0 0; padding-left: 18px; }
+.tips li { margin: 6px 0; line-height: 1.4; }
+.map { width: 100%; height: auto; display: block; }
+.map .m-l { stroke: var(--line2); stroke-width: 1.5; }
+.map .m-f { fill: none; stroke: var(--mute2); stroke-width: 1.2; stroke-dasharray: 3 5; }
+.map .m-c { fill: var(--btn); }
+.map .m-ct { fill: var(--on); font-size: 17px; font-weight: 700; text-anchor: middle; }
+.map .m-n { cursor: pointer; }
+.map .m-n circle { fill: var(--card2); stroke: var(--line2); stroke-width: 1.5; }
+.map .m-n text { fill: var(--fg); font-size: 12.5px; font-weight: 600; text-anchor: middle; }
+.map .m-n.ok circle { stroke: #3fb87f; stroke-width: 3; }
+.map .m-n.mid circle { stroke: #e8b13c; stroke-width: 3; }
+.map .m-n.low circle { stroke: #d9534f; stroke-width: 3; }
+.lg { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--line2); margin-right: 6px; vertical-align: -1px; flex: none; }
+.lg.ok { background: #3fb87f; } .lg.mid { background: #e8b13c; } .lg.low { background: #d9534f; }
+.li > .lg { margin: 0 4px 0 2px; }
+#ligne .chips .chip { height: 30px; padding: 0 12px; font-size: 13px; }

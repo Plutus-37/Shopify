@@ -50,6 +50,7 @@
       : `<div class="hero"><img src="img/hero.jpg" alt="">
         <div class="top"><button class="icon-btn" style="background:rgba(0,0,0,.4);padding:0;overflow:hidden" data-act="nav" data-to="reglages">${pp ? `<img src="${pp}" class="avatar" style="border:0">` : ic('gear')}</button></div>
         <div class="in"><div class="eyebrow" style="color:#bbb">${A.dateFR(Date.now())}</div><h1>${hello}${S.settings.name ? ', ' + esc(S.settings.name) : ''}.</h1></div></div>`}
+      ${A.board ? A.board.card() : ''}
       ${planCard}
       ${!sl ? `<div class="card mt16 t-sleep"><div class="eyebrow">Ta nuit</div><div class="small mute mt8">Combien d'heures tu as dormi ?</div>
         <div class="chips mt8" style="margin-bottom:-6px">${[5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5].map((x) => `<button class="chip" data-act="sl-set" data-h="${x}">${String(x).replace('.5', 'h30').replace(/^(\d+)$/, '$1h')}</button>`).join('')}</div></div>`
@@ -107,6 +108,7 @@ SÉANCES (14 j) : ${wk.join('\n') || 'aucune notée'}
 COURSES (6 sem.) : ${runs.join(' ; ') || 'aucune'}
 SOMMEIL (14 j) : ${sleep.join(' ; ') || 'non noté'}
 NUTRITION (14 j) : ${food.join('\n') || 'non notée'}
+${A.board ? A.board.data() : ''}
 Aujourd'hui : ${A.dayKey()}.`;
   }
   A.coachData = coachData;

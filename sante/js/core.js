@@ -54,6 +54,20 @@
     D.memory.forEach((t) => { if (!S.memory.some((m) => m.text === t)) S.memory.push({ ts: Date.now(), text: t }); });
     S.seeded = 2;
   }
+  if ((S.seeded || 0) < 3) {
+    S.profile.age = S.profile.age || 17;
+    S.profile.goal = "Hybrid athlete : plus gros sans look bodybuilder, sec, fort, meilleur en course sans perdre de muscle, physique en V, agile. Paliers : 72 → 75 → 78 kg en restant sec.";
+    S.profile.context = "Terminale bac pro animation. Internat en semaine (lever 7 h, cantine), week-end chez sa mère (repas peu sains). Salle accessible.";
+    S.memory = S.memory || [];
+    ["Peau sèche mais douce, peu d'acné ; les boutons actuels viennent probablement du rasage.",
+     "Ses deux freins cette année : pas assez de sommeil et pas assez de calories (internat).",
+     "Déteste les emplois du temps heure par heure : il veut des quotas par jour, placés quand il veut.",
+     "Pas de morale, pas de dates ni de délais dans les conseils.",
+     "Après le bac : glow up à plein temps (cuisine maison, WHOOP, calisthénie). Décision prise, ne pas en discuter.",
+     "Cette année : stage de 2 mois et plus, heures de permis à partir de janvier."]
+      .forEach((t) => { if (!S.memory.some((m) => m.text === t)) S.memory.push({ ts: Date.now(), text: t }); });
+    S.seeded = 3;
+  }
   function applyTheme(t = S.settings.theme || 'dark') {
     document.documentElement.dataset.theme = t;
     const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'cosy' ? '#F7F0E6' : '#000000';
@@ -305,7 +319,7 @@
     v.innerHTML = fn(...current.args) || '';
     if (!keepScroll) { v.classList.remove('view-enter'); void v.offsetWidth; v.classList.add('view-enter'); window.scrollTo(0, 0); }
     else window.scrollTo(0, y);
-    const tab = { home: 'home', train: 'train', workout: 'train', ex: 'train', lib: 'train', program: 'train', session: 'train', run: 'train', runs: 'train', rundetail: 'train', food: 'food', stats: 'stats', reglages: 'home', coach: 'home', timer: 'timer' }[current.name] || 'home';
+    const tab = { home: 'home', train: 'train', workout: 'train', ex: 'train', lib: 'train', program: 'train', session: 'train', run: 'train', runs: 'train', rundetail: 'train', food: 'food', stats: 'stats', reglages: 'home', coach: 'home', carte: 'home', timer: 'timer' }[current.name] || 'home';
     $$('#tabs a').forEach((a) => a.classList.toggle('on', a.dataset.tab === tab));
     const after = routes[current.name + ':after']; if (after) after(...current.args);
   }
