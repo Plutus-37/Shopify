@@ -354,3 +354,7 @@ html[data-theme=cosy] .seg { background: #fff; }
 .fact summary .i { width: 16px; height: 16px; color: var(--mute); transition: transform .2s; flex: none; }
 .fact[open] summary .i { transform: rotate(90deg); }
 .fact-b { padding: 0 0 14px; line-height: 1.45; }
+.sdots { display: grid; grid-template-columns: repeat(14, 1fr); gap: 5px; }
+.sd { aspect-ratio: 1; border-radius: 50%; border: 1.5px solid var(--line2); }
+.sd.ok { background: #3fb87f; border-color: #3fb87f; } .sd.mid { background: #e8b13c55; border-color: #e8b13c; }
+.sd.today { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--accent); }

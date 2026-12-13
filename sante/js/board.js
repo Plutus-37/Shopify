@@ -38,19 +38,38 @@
     return s;
   }
 
-  function qring(v, n) {
+  // ---------- Socle de discipline (3 habitudes non négociables) ----------
+  const planOf = (k) => { const v = (S.program.week || {})[new Date(k + 'T12:00').getDay()]; return v === 'rest' ? 'rest' : v === 'run' ? 'run' : v ? 'lift' : null; };
+  function socle(k = A.dayKey()) {
+    const sl = S.sleep.find((x) => x.day === k), meals = S.meals.filter((m) => A.dayKey(m.ts) === k).length;
+    const trained = S.workouts.some((w) => A.dayKey(w.start) === k) || S.runs.some((r) => A.dayKey(r.start) === k);
+    const p = planOf(k);
+    const r = { sleep: !!sl && sl.h >= 8, logged: !!sl && meals >= 3, seance: trained || p === 'rest' || !p, meals };
+    r.n = [r.sleep, r.logged, r.seance].filter(Boolean).length; r.ok = r.n === 3;
+    return r;
+  }
+  const back = (i) => { const d = new Date(); d.setDate(d.getDate() - i); return A.dayKey(d); };
+  function streak() {
+    let i = socle(back(0)).ok ? 0 : 1, n = 0;
+    while (n < 500 && socle(back(i)).ok) { n++; i++; }
+    return n;
+  }
+  const missedTwice = () => !socle(back(1)).ok && !socle(back(2)).ok && S.sleep.some((x) => x.day <= back(3));
+  A.board_socle = socle;
+
+  function qring(v, n, lab = 'quotas') {
     const r = 64, C = 2 * Math.PI * r, f = Math.min(1, v / n);
     return `<div class="ring"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="${r}" style="stroke:var(--line)" stroke-width="10" fill="none"/>
       <circle cx="75" cy="75" r="${r}" style="stroke:var(--ring)" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - f)}"/></svg>
-      <div class="c"><b>${v}/${n}</b><span class="mute xs">quotas</span></div></div>`;
+      <div class="c"><b>${v}/${n}</b><span class="mute xs">${lab}</span></div></div>`;
   }
   // ---------- Accueil : carte compacte ----------
   function card() {
-    const s = status(), d = S.daily[A.dayKey()] || {};
-    const focus = d.tips ? d.tips.focus : s.sleep == null ? 'Note ta nuit pour recevoir ta ligne du jour.' : 'Touche pour voir tes quotas.';
+    const s = status(), d = S.daily[A.dayKey()] || {}, so = socle(), st = streak();
+    const focus = missedTwice() ? 'Deux jours ratés : aujourd\'hui, juste le socle. Rien d\'autre.' : d.tips ? d.tips.focus : s.sleep == null ? 'Note ta nuit pour recevoir ta ligne du jour.' : 'Touche pour voir tes quotas.';
     return `<div class="card tap mt16 t-coach row" style="gap:16px" data-act="nav" data-to="ligne" id="ligne-card">
-      <div class="ring-sm">${qring(s.done, 6)}</div>
-      <div class="grow"><div class="eyebrow">Ligne du jour · ${s.done}/6</div><div class="mt8" style="font-weight:600;line-height:1.35">${esc(focus)}</div></div>${ic('chev')}</div>
+      <div class="ring-sm">${qring(so.n, 3, 'socle')}</div>
+      <div class="grow"><div class="eyebrow">Série · ${st} jour${st > 1 ? 's' : ''}</div><div class="mt8" style="font-weight:600;line-height:1.35">${esc(focus)}</div></div>${ic('chev')}</div>
       <button class="card tap mt16 row" style="gap:14px;width:100%;text-align:left" data-act="nav" data-to="carte">
         <span class="mini-map">${miniMap()}</span><div class="grow"><div class="eyebrow">Mon board</div><div class="mute small mt8">9 bulles · ${branches().filter((b) => b.lv === -1).length} à corriger</div></div>${ic('chev')}</button>`;
   }
@@ -65,6 +84,7 @@
     return `
       <div class="row between"><button class="icon-btn" data-act="back">${ic('back')}</button><div class="eyebrow">${A.dateFR(Date.now(), { weekday: 'long', day: 'numeric', month: 'long' })}</div><span style="width:44px"></span></div>
       <h1 class="mt8">Ligne du jour</h1>
+      ${socleCard()}
       <div class="seg mt16">${TYPES.map(([v, l]) => `<button class="${s.type === v ? 'on' : ''}" data-act="bd-type" data-v="${v}">${l}</button>`).join('')}</div>
       <div class="card mt16 t-coach">
         ${d.tips ? `<div class="eyebrow">La priorité</div><h3 class="mt8" style="font-size:19px;line-height:1.3">${esc(d.tips.focus)}</h3><ul class="tips">${d.tips.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`
@@ -83,6 +103,22 @@
         <div class="q-row mt8"><span class="grow">Lever</span><b>${s.type === 'we' ? '8 h max' : '7 h'}</b></div>
         <div class="q-row"><span class="grow">Au lit, écran coupé</span><b>${s.type === 'we' ? '23 h 15' : '22 h 15'}</b></div></div>`;
   });
+
+  function socleCard() {
+    const so = socle(), st = streak(), goal = 66;
+    const dots = Array.from({ length: 14 }, (_, i) => { const k = back(13 - i), x = socle(k); return `<span class="sd ${x.ok ? 'ok' : x.n ? 'mid' : ''} ${i === 13 ? 'today' : ''}" title="${k}"></span>`; }).join('');
+    const row = (ok, t, sub) => `<div class="q-row"><span class="q-dot ${ok ? 'ok' : ''}">${ok ? ic('check') : ''}</span><span class="grow">${t}</span><span class="small mute">${sub}</span></div>`;
+    return `<div class="card mt16"><div class="row between"><div class="eyebrow">Le socle · cette année</div><b class="tnum">${st} j</b></div>
+      <div class="small mute mt8">3 habitudes, tous les jours. Le reste est du bonus.</div>
+      <div class="q-list mt8">
+        ${row(so.sleep, 'Dormir 8 h minimum', 'nuit notée')}
+        ${row(so.logged, 'Tout noter', `nuit + ${Math.min(so.meals, 3)}/3 repas`)}
+        ${row(so.seance, 'Séance du programme', planOf(A.dayKey()) === 'rest' ? 'repos' : '')}
+      </div>
+      <div class="sdots mt16">${dots}</div><div class="xs mute mt8">14 derniers jours</div>
+      <div class="mt16"><div class="row between small"><span>Ancrage de l'habitude</span><b class="tnum">${Math.min(st, goal)}/${goal} j</b></div><div class="bar mt8"><i style="width:${Math.min(100, st / goal * 100)}%"></i></div></div>
+      ${missedTwice() ? '<div class="small mt16" style="color:#d9534f">Deux jours ratés de suite : aujourd\'hui, uniquement le socle.</div>' : '<div class="xs mute mt16">Règle : un jour raté ne compte pas. Deux jours ratés de suite, jamais.</div>'}</div>`;
+  }
 
   // ---------- Consignes du jour ----------
   let ligne = null;
@@ -136,7 +172,9 @@ AUJOURD'HUI : jour de type « ${TYPES.find((t) => t[0] === s.type)[1]} ». Nuit 
     const ds = lastDays(7).filter((k) => S.daily[k]);
     const lines = ds.map((k) => { const s = status(k); return `${k} (${s.type}) : travail ${hm(s.work)} / ${hm(s.workQ)}, peau ${s.am ? 'matin ' : ''}${s.pm ? 'soir' : ''}${!s.am && !s.pm ? 'non' : ''}`; });
     const m = S.mood.slice(-4).map((x) => `${A.dayKey(x.ts)} : énergie ${x.e}/10, motivation ${x.m}/10, stress ${x.s}/10${x.t ? ' — ' + x.t : ''}`);
-    return `QUOTAS (7 j) : ${lines.join(' ; ') || 'non notés'}
+    const soc = lastDays(7).map((k) => `${k} ${socle(k).n}/3`).join(', ');
+    return `SOCLE (sommeil 8 h, tout noter, séance) : ${soc} — série actuelle ${streak()} j
+QUOTAS (7 j) : ${lines.join(' ; ') || 'non notés'}
 MENTAL (derniers relevés) : ${m.join(' ; ') || 'non noté'}`;
   }
 
