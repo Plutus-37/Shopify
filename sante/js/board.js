@@ -187,7 +187,8 @@ MENTAL (derniers relevés) : ${m.join(' ; ') || 'non noté'}`;
     const kd = d7.map((k) => A.food.dayTotal(k)).filter((t) => t.kcal > 0);
     const avgK = kd.length ? kd.reduce((m, t) => m + t.kcal, 0) / kd.length : null, avgP = kd.length ? kd.reduce((m, t) => m + t.p, 0) / kd.length : null;
     const wts = S.weights.slice().sort((a, b) => a.ts - b.ts), w1 = wts[wts.length - 1], w0 = wts.find((w) => w.ts >= Date.now() - 21 * 864e5);
-    const trend = w1 && w0 && w1 !== w0 ? (w1.kg - w0.kg) / Math.max(1, (w1.ts - w0.ts) / (7 * 864e5)) : null;
+    const trendRaw = w1 && w0 && w1 !== w0 ? (w1.kg - w0.kg) / Math.max(1, (w1.ts - w0.ts) / (7 * 864e5)) : null;
+    const ws = A.weightSlope ? A.weightSlope() : undefined, trend = ws === undefined ? trendRaw : ws;
     const wk0 = A.startOfWeek();
     const lifts = S.workouts.filter((w) => w.start >= wk0), runs = S.runs.filter((r) => r.start >= wk0);
     const planned = Object.values(S.program.week || {}).filter((v) => v && v !== 'rest').length;
@@ -197,9 +198,13 @@ MENTAL (derniers relevés) : ${m.join(' ; ') || 'non noté'}`;
     const work = tracked.reduce((m, k) => m + (S.daily[k].work || 0), 0), workQ = tracked.reduce((m, k) => m + WORK[typeOf(k)], 0);
     const pm = tracked.filter((k) => S.daily[k].pm).length, am = tracked.filter((k) => S.daily[k].am).length;
     const mood = S.mood[S.mood.length - 1];
+    const ss = A.sleepStats ? A.sleepStats(lastDays(14)) : {};
+    const rg = (x) => (x == null ? '—' : x < 30 ? '± ' + Math.round(x) + ' min ✓' : '± ' + Math.round(x) + ' min');
+    const phm = (S.photos || []).filter((p) => p.m === A.dayKey().slice(0, 7)).length;
+    const mo = (S.money || []).slice().sort((a, b) => (a.m < b.m ? 1 : -1))[0];
     return [
       { id: 'sommeil', n: 'Sommeil', p: 'corps', cats: ['sommeil'], lv: lvl(avgS, SLEEP, 7.5),
-        m: [['Moyenne 7 j', avgS != null ? hs(Math.round(avgS * 2) / 2) : '—'], ['Nuits à 8h30+', sl.length ? `${good}/${sl.length}` : '—'], ['Lever', '7 h'], ['Au lit', '22 h 15']],
+        m: [['Moyenne 7 j', avgS != null ? hs(Math.round(avgS * 2) / 2) : '—'], ['Nuits à 8h30+', sl.length ? `${good}/${sl.length}` : '—'], ['Régularité lever', rg(ss.wakeSd)], ['Régularité coucher', rg(ss.bedSd)]],
         r: ['8 h 30 minimum par nuit : le levier n°1 cette année, avant une séance de plus.', 'Lever à heure fixe : 7 h en semaine, 8 h maximum le week-end (moins d\'1 h d\'écart).', '10 à 30 min de lumière dehors dans l\'heure qui suit le lever.', 'Plus de caféine après 14 h.', 'Chambre fraîche et noire : masque de nuit et bouchons en mousse à l\'internat. Téléphone hors du lit.'] },
       { id: 'nutrition', n: 'Nutrition', p: 'corps', cats: ['diete', 'macros', 'complements', 'boissons', 'cantine', 'cuisine'], lv: Math.min(lvl(avgK, G.kcal * 0.95, G.kcal * 0.85), avgP == null ? 0 : lvl(avgP, G.p * 0.95, G.p * 0.8)),
         m: [['Calories moy.', avgK != null ? fmt(avgK) : '—'], ['Protéines moy.', avgP != null ? fmt(avgP) + ' g' : '—'], ['Poids', w1 ? fmt(w1.kg, 1) + ' kg' : '—'], ['Tendance', trend != null ? (trend >= 0 ? '+' : '') + fmt(trend, 2) + ' kg/sem' : '—']],
@@ -211,7 +216,7 @@ MENTAL (derniers relevés) : ${m.join(' ; ') || 'non noté'}`;
         m: [['Routine soir', tracked.length ? `${pm}/${tracked.length} j` : '—'], ['Routine matin', tracked.length ? `${am}/${tracked.length} j` : '—']],
         r: ['Matin et soir : nettoyant doux (ou eau le matin) puis crème aux céramides sur peau encore humide.', 'SPF 30 minimum chaque matin, visage, cou, oreilles. C\'est le seul vrai anti-âge.', 'Rasage après la douche, lame neuve, sens du poil, une passe. Ou barbe courte à la tondeuse (2-3 mm).', 'Dents : 2 min deux fois par jour, fluor 1 450 ppm, brossettes le soir. Pas de blanchiment avant 18 ans.'] },
       { id: 'style', n: 'Style & hygiène', p: 'apparence', cats: ['posture', 'style', 'hygiene'], lv: 0,
-        m: [['Photo du mois', '—']],
+        m: [['Photos du mois', phm ? `${phm}/6` : '—']],
         r: ['Vêtements ajustés aux épaules (couture sur l\'os), manches au poignet, slim ou droit sans plis à la cheville. Superpose pour donner du volume au buste.', 'Posture : 3 fois par semaine rentrés de menton, face pulls, étirement des pectoraux.', 'Douche après le sport, anti-transpirant le soir, linge propre chaque jour. Parfum : 2 pulvérisations maximum.', 'Coiffeur toutes les 4-6 semaines, du volume sur le dessus.', 'Une photo par mois (face, dos, profil, même lumière).'] },
       { id: 'mental', n: 'Mental', p: 'esprit', cats: ['mental'], mood: true, lv: mood ? lvl(Math.min(mood.e, mood.m, 10 - mood.s), 7, 5) : 0,
         m: mood ? [['Énergie', mood.e + '/10'], ['Motivation', mood.m + '/10'], ['Stress', mood.s + '/10'], ['Relevé', A.dateFR(mood.ts, { day: 'numeric', month: 'short' })]] : [['Dernier relevé', '—']],
@@ -220,8 +225,8 @@ MENTAL (derniers relevés) : ${m.join(' ; ') || 'non noté'}`;
         m: [['7 derniers jours', workQ ? hm(work) : '—'], ['Quota sur ces jours', workQ ? hm(workQ) : '—'], ['Aujourd\'hui', hm(WORK[typeOf()])]],
         r: ['Quotas en heures réelles, placées quand tu veux : cours 1 h, week-end 7 h, vacances 8 h, stage 1 h.', 'Le travail profond se fait en blocs de 60-90 min, 3-4 h maximum par jour. Le reste, en tâches légères.', 'Démarre avec un « si… alors… » : « si je rentre de cours, alors 1 h de business avant le téléphone ».', 'L\'an prochain : 1 jour off complet par semaine et une heure fixe de fin de journée.', 'Le sommeil passe avant le quota.'] },
       { id: 'argent', n: 'Argent', p: 'avenir', cats: [], lv: 0,
-        m: [['Suivi', 'Board perso']],
-        r: ['Le détail de ton argent reste dans ton board perso privé, hors de l\'appli.', 'Phase 2 : budget mensuel posé et une part d\'épargne fixe dès le premier revenu régulier.'] },
+        m: [['Dernier mois', mo ? esc(mo.m) : '—'], ['Gardé', mo && mo.in ? Math.round(((mo.in - mo.out) / mo.in) * 100) + ' %' : '—']],
+        r: ['Note tes entrées et sorties une fois par mois, ici. Ça reste sur ton téléphone.', 'Dès qu\'il y a un revenu : une part fixe mise de côté en premier, le reste se dépense.', 'Phase 2 : budget mensuel posé (loyer, courses, transport) avant de quitter la maison.'] },
       { id: 'admin', n: 'Admin', p: 'avenir', cats: [], lv: 0,
         m: [['Bac', 'Fin d\'année'], ['Stage', '2 mois et +'], ['Permis', 'Dès janvier']],
         r: [] },
@@ -241,14 +246,16 @@ MENTAL (derniers relevés) : ${m.join(' ; ') || 'non noté'}`;
     const pos = layout(B, cx, cy, R);
     const label = (n) => { const w = n.split(' '); return w.length > 1 && n.length > 10 ? [w.slice(0, -1).join(' '), w[w.length - 1]] : [n]; };
     return `
-      <div class="row between"><button class="icon-btn" data-act="back">${ic('back')}</button><div class="eyebrow">Phase 1 · Internat</div><span style="width:44px"></span></div>
+      <div class="eyebrow" style="margin-top:8px">Phase 1 · Internat</div>
       <h1 class="mt8">Mon board</h1>
+      <div class="small mute mt8">Touche une bulle pour voir tes chiffres, la ligne à suivre et les fiches.</div>
       <div class="map-wrap mt16"><svg viewBox="0 0 380 380" class="map">
         ${pos.map((p) => `<line x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}" class="m-l"/>`).join('')}
         <circle cx="${cx}" cy="${cy}" r="40" class="m-c"/><text x="${cx}" y="${cy + 6}" class="m-ct">Moi</text>
         ${pos.map((p) => { const L = label(p.n); return `<g class="m-n ${cls(p.lv)} p-${p.p}" data-act="nav" data-to="b/${p.id}"><circle cx="${p.x}" cy="${p.y}" r="34"/>${L.map((t, i) => `<text x="${p.x}" y="${p.y + 4 + (i - (L.length - 1) / 2) * 13}">${esc(t)}</text>`).join('')}</g>`; }).join('')}
       </svg></div>
       <div class="row xs mute" style="gap:14px;justify-content:center;flex-wrap:wrap"><span><i class="lg ok"></i>Sur la ligne</span><span><i class="lg mid"></i>Presque</span><span><i class="lg low"></i>À corriger</span><span><i class="lg"></i>Pas de données</span></div>
+      ${A.boardTop ? A.boardTop() : ''}
       ${Object.entries(POLES).map(([pk, pn]) => `<h2>${pn}</h2><div class="grid2">${B.filter((b) => b.p === pk).map((b) => `<button class="card tap bub p-${pk}" data-act="nav" data-to="b/${b.id}"><span class="lg ${cls(b.lv)}"></span><h3 class="mt8">${esc(b.n)}</h3><div class="mute small">${esc(b.m[0][1])}</div></button>`).join('')}</div>`).join('')}`;
   });
 
@@ -281,6 +288,7 @@ MENTAL (derniers relevés) : ${m.join(' ; ') || 'non noté'}`;
       <div class="grid2 mt16">${b.m.map((x) => `<div class="card tile"><div class="eyebrow">${esc(x[0])}</div><div class="tile-v">${esc(x[1])}</div></div>`).join('')}</div>
       ${b.mood ? `<button class="btn block mt16" data-act="bd-mood">Noter comment je me sens</button>` : ''}
       ${b.r.length ? `<h2>La ligne</h2><div class="col">${b.r.map((x, i) => `<div class="card rule"><span class="rule-n">${i + 1}</span><div>${esc(x)}</div></div>`).join('')}</div>` : ''}
+      ${A.bExtra && A.bExtra[b.id] ? A.bExtra[b.id]() : ''}
       ${all.length ? `<h2>À savoir <span class="mute small">(${all.length} fiches)</span></h2>
         <div class="seg">${[['now', 'À faire'], ['p2', 'L\'an prochain'], ['myth', 'Pièges'], ['all', 'Tout']].map(([v, l]) => `<button class="${f === v ? 'on' : ''}" data-act="bd-f" data-id="${b.id}" data-v="${v}">${l}</button>`).join('')}</div>
         ${groups(list)}` : ''}`;

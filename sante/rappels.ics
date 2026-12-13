@@ -1,0 +1,48 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Forme//Rappels//FR
+CALSCALE:GREGORIAN
+X-WR-CALNAME:Forme
+BEGIN:VEVENT
+UID:forme-soir@forme-psi-pied.vercel.app
+DTSTAMP:20261213T120000Z
+DTSTART:20261213T213000
+DURATION:PT5M
+RRULE:FREQ=DAILY
+SUMMARY:Forme : note tes repas, écran coupé
+DESCRIPTION:Repas du jour dans Nutrition. Téléphone hors du lit dans 15 min.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Forme : note tes repas, écran coupé
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:forme-semaine@forme-psi-pied.vercel.app
+DTSTAMP:20261213T120000Z
+DTSTART:20261213T180000
+DURATION:PT10M
+RRULE:FREQ=WEEKLY;BYDAY=SU
+SUMMARY:Forme : point de la semaine
+DESCRIPTION:Poids\, moral\, temps d'écran\, pas. La carte est sur l'accueil.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Forme : point de la semaine
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:forme-mois@forme-psi-pied.vercel.app
+DTSTAMP:20261213T120000Z
+DTSTART:20270103T100000
+DURATION:PT15M
+RRULE:FREQ=MONTHLY;BYDAY=1SU
+SUMMARY:Forme : jour de mesure et sauvegarde
+DESCRIPTION:6 photos\, mètre ruban\, tractions max (Board > Mesures). Puis Réglages > Exporter.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Forme : jour de mesure
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

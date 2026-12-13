@@ -50,11 +50,15 @@
       : `<div class="hero"><img src="img/hero.jpg" alt="">
         <div class="top"><button class="icon-btn" style="background:rgba(0,0,0,.4);padding:0;overflow:hidden" data-act="nav" data-to="reglages">${pp ? `<img src="${pp}" class="avatar" style="border:0">` : ic('gear')}</button></div>
         <div class="in"><div class="eyebrow" style="color:#bbb">${A.dateFR(Date.now())}</div><h1>${hello}${S.settings.name ? ', ' + esc(S.settings.name) : ''}.</h1></div></div>`}
+      ${A.guideCard ? A.guideCard() : ''}
       ${A.board ? A.board.card() : ''}
+      ${!sl ? `<div class="card mt16 t-sleep"><div class="eyebrow">Ta nuit</div><div class="small mute mt8">Couché à quelle heure ?</div>
+        <div class="chips mt8 tm0" id="sl-bed">${['21:30', '22:00', '22:30', '23:00', '23:30', '00:00', '00:30', '01:00'].map((x) => `<button class="chip" data-act="sl-bed" data-v="${x}">${x.replace(':', 'h')}</button>`).join('')}</div>
+        <div class="small mute mt16">Levé à quelle heure ?</div>
+        <div class="chips mt8 tm0" style="margin-bottom:-6px">${['06:00', '06:30', '07:00', '07:30', '08:00', '08:30', '09:00', '09:30', '10:00'].map((x) => `<button class="chip" data-act="sl-wake" data-v="${x}">${x.replace(':', 'h')}</button>`).join('')}</div></div>`
+        : `<div class="card mt16 row between t-sleep"><div><div class="eyebrow">Ta nuit</div><b class="tnum" style="font-size:20px">${String(sl.h).replace('.5', 'h30').replace(/^(\d+)$/, '$1h')}</b>${sl.bed ? `<span class="small mute"> · ${sl.bed.replace(':', 'h')} → ${sl.wake.replace(':', 'h')}</span>` : ''}</div><button class="btn sm ghost" data-act="sl-del">Modifier</button></div>`}
       ${planCard}
-      ${!sl ? `<div class="card mt16 t-sleep"><div class="eyebrow">Ta nuit</div><div class="small mute mt8">Combien d'heures tu as dormi ?</div>
-        <div class="chips mt8" style="margin-bottom:-6px">${[5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5].map((x) => `<button class="chip" data-act="sl-set" data-h="${x}">${String(x).replace('.5', 'h30').replace(/^(\d+)$/, '$1h')}</button>`).join('')}</div></div>`
-        : `<div class="card mt16 row between t-sleep"><div><div class="eyebrow">Ta nuit</div><b class="tnum" style="font-size:20px">${String(sl.h).replace('.5', 'h30').replace(/^(\d+)$/, '$1h')}</b></div><button class="btn sm ghost" data-act="sl-del">Modifier</button></div>`}
+      ${A.homeExtra ? A.homeExtra() : ''}
       <div class="card tap mt16 t-food" data-act="nav" data-to="food"><div class="row" style="gap:16px">
         <div class="ring-sm">${A.ring(t.kcal, G.kcal)}</div>
         <div class="grow"><div class="eyebrow">Nutrition du jour</div><div class="mt8 tnum"><b style="font-size:22px">${fmt(t.kcal)}</b><span class="mute"> / ${fmt(G.kcal)} kcal</span></div>
@@ -71,6 +75,14 @@
   function nextLabel() { const p = todayPlan(1); return !p ? 'libre' : p.type === 'run' ? 'course facile' : p.type === 'rest' ? 'repos' : p.day.name.replace(/^\w+ — /, ''); }
   A.act({
     'sl-set': (el) => { const k = A.dayKey(); S.sleep = S.sleep.filter((s) => s.day !== k); A.S.sleep = S.sleep; S.sleep.push({ day: k, h: +el.dataset.h }); A.save(); A.render(true); },
+    'sl-bed': (el) => { el.parentNode.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c === el)); },
+    'sl-wake': (el) => {
+      const b = document.querySelector('#sl-bed .chip.on'); if (!b) { A.toast('Choisis d\'abord l\'heure du coucher'); return; }
+      const m = (x) => { const [h, mi] = x.split(':').map(Number); return h * 60 + mi; };
+      let d = m(el.dataset.v) - m(b.dataset.v); if (d <= 0) d += 1440;
+      const h = Math.round(d / 30) / 2, k = A.dayKey();
+      A.S.sleep = S.sleep.filter((s) => s.day !== k); S.sleep.push({ day: k, h, bed: b.dataset.v, wake: el.dataset.v }); A.save(); A.render(true);
+    },
     'sl-del': () => { const k = A.dayKey(); A.S.sleep = S.sleep.filter((s) => s.day !== k); A.save(); A.render(true); },
   });
 
@@ -89,7 +101,7 @@
     const since = Date.now() - 14 * 864e5, pf = S.profile, G = S.settings.goals;
     const days = Array.from({ length: 14 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - 13 + i); return A.dayKey(d); });
     const food = days.map((k) => { const ms = S.meals.filter((m) => A.dayKey(m.ts) === k); if (!ms.length) return null; const t = A.food.dayTotal(k); return `${k} : ${fmt(t.kcal)} kcal, P ${fmt(t.p)} G ${fmt(t.c)} L ${fmt(t.f)} — ${ms.map((m) => `${m.name}${m.eval ? ` (${m.eval.score}/10)` : ''}`).join(' ; ')}`; }).filter(Boolean);
-    const sleep = S.sleep.filter((s) => days.includes(s.day)).map((s) => `${s.day} : ${s.h} h`);
+    const sleep = S.sleep.filter((s) => days.includes(s.day)).map((s) => `${s.day} : ${s.h} h${s.bed ? ` (${s.bed} → ${s.wake})` : ''}`);
     const wk = S.workouts.filter((w) => w.start >= since).map((w) => `${A.dayKey(w.start)} ${w.name} (${Math.round((w.end - w.start) / 60000)} min) : ${w.ex.map((e) => {
       const prev = A.train.sessionsFor(e.id).filter((s) => s.w.start < w.start).pop();
       const cur = e.sets.map((s) => `${s.w || 0}×${s.r}`).join(', ');
@@ -109,6 +121,7 @@ COURSES (6 sem.) : ${runs.join(' ; ') || 'aucune'}
 SOMMEIL (14 j) : ${sleep.join(' ; ') || 'non noté'}
 NUTRITION (14 j) : ${food.join('\n') || 'non notée'}
 ${A.board ? A.board.data() : ''}
+${A.plusData ? A.plusData() : ''}
 Aujourd'hui : ${A.dayKey()}.`;
   }
   A.coachData = coachData;
@@ -140,7 +153,8 @@ Règles :
     const C = S.coach;
     const list = (a) => `<ul>${a.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
     return `
-      ${fab()}<h1>Bilan</h1>
+      ${fab()}<div class="row between"><button class="icon-btn" data-act="nav" data-to="carte">${ic('back')}</button><div class="eyebrow">Board</div><span style="width:44px"></span></div>
+      <h1 class="mt8">Bilan</h1>
       <div class="grid3 mt16">
         <div class="card stat"><div class="v">${fmt(lastW, 1)}</div><div class="l">kg</div></div>
         <div class="card stat" style="margin-top:0"><div class="v">${avgS ? fmt(avgS, 1) : '–'}</div><div class="l">h de sommeil moy.</div></div>
@@ -363,7 +377,8 @@ Règles :
       const data = { ...S, settings: { ...S.settings, apiKey: '' } };
       const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       const file = new File([blob], `forme-${A.dayKey()}.json`, { type: 'application/json' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Sauvegarde Forme' }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+      S.settings.lastBackup = Date.now(); A.save();
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Sauvegarde Forme' }); A.render(true); return; } catch (e) { if (e.name === 'AbortError') return; } }
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
     },
     'st-import': async (el) => {

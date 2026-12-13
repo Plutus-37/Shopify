@@ -358,3 +358,20 @@ html[data-theme=cosy] .seg { background: #fff; }
 .sd { aspect-ratio: 1; border-radius: 50%; border: 1.5px solid var(--line2); }
 .sd.ok { background: #3fb87f; border-color: #3fb87f; } .sd.mid { background: #e8b13c55; border-color: #e8b13c; }
 .sd.today { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--accent); }
+
+/* v12 : mesures, photos, raccourcis du board */
+.ic-bubble { width: 38px; height: 38px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; background: rgba(127,127,127,.14); flex: none; }
+.sc { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; }
+.grid2 > .sc { margin-top: 0 !important; }
+.rule .ic-bubble { margin-right: 2px; }
+.ph-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ph-slot { position: relative; aspect-ratio: 3/4; border-radius: 14px; border: 1.5px dashed rgba(127,127,127,.45); display: flex; align-items: flex-end; justify-content: center; overflow: hidden; cursor: pointer; }
+.ph-slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+.ph-slot.on { border-style: solid; }
+.ph-slot.on img { display: block; }
+.ph-slot span { position: relative; font-size: 11px; font-weight: 600; padding: 4px 6px; margin: 6px; border-radius: 8px; background: rgba(0,0,0,.55); color: #fff; }
+.cmp { text-align: center; font-size: 12px; }
+.cmp img { width: 100%; border-radius: 12px; display: block; margin-bottom: 4px; }
+.target.hint { color: #4ade80; font-weight: 600; }
+html[data-theme=cosy] .target.hint { color: #3b7a4a; }
+a.btn { text-decoration: none; display: flex; align-items: center; justify-content: center; }

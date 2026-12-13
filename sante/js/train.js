@@ -143,7 +143,8 @@
         <div class="thumb" data-act="nav" data-to="ex/${e.id}">${A.fig(e.id)}</div>
         <div class="grow" data-act="nav" data-to="ex/${e.id}"><h3 class="ellipsis">${esc(x.n)}</h3>
           <div class="target">${e.target ? `Objectif ${esc(e.target)} · ` : ''}${EX.M[x.m] || ''}${pb ? ` · 1RM est. ${fmt(pb)} kg` : ''}</div>
-          ${e.note ? `<div class="target" style="color:#ccc">${esc(e.note)}</div>` : ''}</div>
+          ${e.note ? `<div class="target" style="color:#ccc">${esc(e.note)}</div>` : ''}
+          ${A.loadHint && A.loadHint(e) ? `<div class="target hint">↗ ${esc(A.loadHint(e))}</div>` : ''}</div>
         <button class="icon-btn" data-act="w-ex-menu" data-i="${i}">${ic('dots')}</button>
       </div>
       <table class="sets"><thead><tr><th>#</th><th>Précédent</th><th>kg</th><th>Reps</th><th></th></tr></thead><tbody>
