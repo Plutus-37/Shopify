@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les cours du Castor</title>
+<link rel="icon" href="assets/castor.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/castor.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="./"><img src="assets/castor.webp" alt="">Les cours du Castor</a>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <p class="who">Terminale · spé maths</p>
+      <h1>Les chapitres qui coincent, <span class="mark">expliqués pour de vrai.</span></h1>
+      <p class="muted">Chaque chapitre a deux parties : la leçon en diapo, puis l'exercice résolu étape par étape. Avant chaque étape, essaie de trouver toute seule, puis clique pour vérifier.</p>
+    </div>
+    <img class="hero-castor" src="assets/castor.webp" alt="Le castor prof avec son bâton">
+  </section>
+
+  <h2>Chapitres</h2>
+  <div class="chapters" id="chapters"></div>
+</main>
+
+<footer><div class="wrap">Fait avec amour (et un castor).</div></footer>
+
+<script>
+/* Pour ajouter un chapitre : créer un dossier (ex. /suites/index.html) et ajouter une ligne ici. */
+const CHAPITRES = [
+  { n:1, titre:'Logarithme népérien', sous:'Inéquations avec ln et exp · exo 31', href:'ln/' },
+  { n:2, titre:'Prochain chapitre…', sous:'Envoie-le au castor', href:'#', soon:true },
+];
+document.getElementById('chapters').innerHTML = CHAPITRES.map(c=>`
+  <a class="chap sketch ${c.soon?'soon':''}" href="${c.href}">
+    <span class="num">${c.n}</span>
+    <span><span class="t">${c.titre}</span><br><span class="muted">${c.sous}</span></span>
+  </a>`).join('');
+window.addEventListener('load',()=>{
+  setTimeout(()=>Castor.tap('Salut ! Choisis un chapitre, je t\'explique tout avec mon bâton. 🪵'),700);
+});
+Castor.tips=['Astuce : clique sur moi quand tu bloques.','Le ln, c\'est mon plat préféré après le bois.','Une étape à la fois. Même les barrages se construisent bâton par bâton.'];
+</script>
+</body>
+</html>

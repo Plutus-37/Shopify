@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logarithme népérien · Les cours du Castor</title>
+<link rel="icon" href="../assets/castor.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/castor.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="../"><img src="../assets/castor.webp" alt="">Castor</a>
+  <span class="sp"></span>
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-view="lecon" aria-selected="true">1. Leçon</button>
+    <button class="tab" role="tab" data-view="exo" aria-selected="false">2. L'exo 31</button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+
+<!-- =========================================================
+     SECTION LEÇON (diapo)
+     ========================================================= -->
+<section id="lecon" class="view">
+  <div class="hero" style="padding-top:22px">
+    <div>
+      <p class="who">Chapitre · Logarithme népérien</p>
+      <h1>Libérer <span class="mark">le x</span> coincé dans un ln ou une exp</h1>
+      <p class="muted">10 diapos, environ 10 minutes. Swipe ou utilise les flèches.</p>
+    </div>
+  </div>
+
+  <div class="deck">
+    <div class="progress"><i id="prog"></i></div>
+    <div class="slides sketch" id="slides">
+
+      <!-- 1 -->
+      <article class="slide" data-say="Regarde les 4 inéquations : à chaque fois, le $x$ est enfermé dans un ln ou une exp. Notre boulot : le faire sortir.">
+        <div class="kicker reveal">Le vrai problème</div>
+        <h2 class="reveal">Le x est enfermé</h2>
+        <p class="reveal">Dans ton exo, le $x$ n'est jamais tout seul. Il est coincé à l'intérieur :</p>
+        <div class="reveal">$$\ln\!\Big(\tfrac{5x+1}{x-2}\Big)\leq 0 \qquad 3e^{2x}-9e^x\lt 0$$</div>
+        <p class="reveal">Pour résoudre, il faut <b>enlever le ln ou l'exp</b> sans casser l'inéquation. Toute la leçon tient en <b>3 règles</b> et <b>1 recette</b>.</p>
+        <div class="box rule reveal">Le ln et l'exp marchent comme une <b>clé et un cadenas</b> : l'un défait ce que fait l'autre.</div>
+      </article>
+
+      <!-- 2 -->
+      <article class="slide" data-say="$\ln$ et $\exp$ s'annulent. Comme mettre ses chaussettes puis les enlever : tu reviens au départ.">
+        <div class="kicker reveal">Rappel express</div>
+        <h2 class="reveal">ln, c'est quoi déjà ?</h2>
+        <p class="reveal">$e \approx 2{,}718$ est un <b>nombre</b> (comme $\pi$). $\ln(a)$ répond à la question : <i>« à quelle puissance je dois mettre $e$ pour obtenir $a$ ? »</i></p>
+        <div class="grid2 reveal">
+          <div class="box">$e^0=1$ donc $\boxed{\ln 1 = 0}$</div>
+          <div class="box">$e^1=e$ donc $\boxed{\ln e = 1}$</div>
+        </div>
+        <div class="box rule reveal"><b>Ils s'annulent :</b> $\;e^{\ln a}=a\;$ (pour $a\gt 0$) et $\;\ln(e^{b})=b\;$ (pour tout $b$).</div>
+        <div class="quiz reveal" data-quiz>
+          <div class="q">Combien vaut $\ln(e^{5})$ ?</div>
+          <div class="opts">
+            <button class="opt" data-ok="1">5</button><button class="opt">$e^5$</button><button class="opt">1</button>
+          </div><div class="fb" data-good="Oui ! ln défait exp, il reste 5." data-bad="Non : ln et exp s'annulent, il reste juste l'exposant."></div>
+        </div>
+      </article>
+
+      <!-- 3 -->
+      <article class="slide" data-say="Règle 1 : le ln ne mange QUE des nombres strictement positifs. Toujours vérifier ça en premier.">
+        <div class="kicker reveal">Règle n°1</div>
+        <h2 class="reveal">ln ne mange que du strictement positif</h2>
+        <div class="box rule reveal">$\ln(A)$ existe <b>seulement si</b> $A \gt 0$.<br>Donc avant tout : <b>chercher où ce qu'il y a dans le ln est &gt; 0.</b> C'est le <i>domaine</i>.</div>
+        <div class="curve reveal" data-curves="ln"></div>
+        <p class="reveal">Sur la courbe : pas de courbe à gauche de 0. Et :
+          $\ln A \lt 0$ quand $0\lt A\lt 1$, &nbsp; $\ln A \gt 0$ quand $A\gt 1$.</p>
+        <div class="quiz reveal" data-quiz>
+          <div class="q">$\ln(x-3)$ existe pour…</div>
+          <div class="opts"><button class="opt">tout x</button><button class="opt" data-ok="1">$x\gt 3$</button><button class="opt">$x\gt 0$</button></div>
+          <div class="fb" data-good="Exact : il faut x − 3 > 0, donc x > 3." data-bad="Regarde ce qu'il y a DANS le ln : x − 3. Il doit être > 0."></div>
+        </div>
+      </article>
+
+      <!-- 4 -->
+      <article class="slide" data-say="Règle 2, la plus importante. ln et exp sont croissantes : elles ne changent jamais le sens de l'inégalité.">
+        <div class="kicker reveal">Règle n°2 · la plus importante</div>
+        <h2 class="reveal">ln et exp ne changent pas l'ordre</h2>
+        <p class="reveal">Les deux fonctions <b>montent</b> tout le temps (strictement croissantes). Conséquence : si $a$ est plus petit que $b$, alors $\ln a$ est plus petit que $\ln b$. Le classement est conservé.</p>
+        <div class="curve reveal" data-curves="both"></div>
+        <div class="box rule reveal">
+          Pour $a\gt 0$ et $b\gt 0$ :$$\ln a \lt \ln b \iff a \lt b$$
+          Pour tous réels $a,b$ :$$e^{a} \lt e^{b} \iff a \lt b$$
+          <span class="muted">(pareil avec $\leq$, $\gt$, $\geq$, $=$)</span>
+        </div>
+        <p class="reveal">Donc quand tu as <b>ln des deux côtés</b> (ou exp des deux côtés), tu peux les <b>enlever</b> et garder le même signe. Rien à retourner.</p>
+        <div class="quiz reveal" data-quiz>
+          <div class="q">Avec $x\gt 0$ : $\ln x \lt \ln 7 \iff$ ?</div>
+          <div class="opts"><button class="opt" data-ok="1">$x\lt 7$</button><button class="opt">$x\gt 7$</button></div>
+          <div class="fb" data-good="Oui : on enlève les ln, le signe reste le même." data-bad="Non ! ln est croissante : le sens ne change PAS."></div>
+        </div>
+      </article>
+
+      <!-- 5 -->
+      <article class="slide" data-say="Le déguisement : $0 = \ln 1$, $1 = \ln e$. Comme ça on a un ln des deux côtés, et on applique la règle 2.">
+        <div class="kicker reveal">Règle n°3</div>
+        <h2 class="reveal">Déguiser un nombre en ln (ou en exp)</h2>
+        <p class="reveal">Problème : souvent tu as un ln d'un côté et un simple nombre de l'autre. Solution : <b>déguiser le nombre</b>.</p>
+        <div class="box rule reveal">
+          $0=\ln 1 \qquad 1=\ln e \qquad k=\ln(e^{k})$ pour n'importe quel $k$<br>
+          $k=e^{\ln k}$ <b>seulement si $k\gt 0$</b>
+        </div>
+        <p class="reveal"><b>Exemple 1 :</b> $\ln x \leq 0 \iff \ln x \leq \ln 1 \iff 0\lt x \leq 1$ <span class="muted">(le $0\lt x$ vient du domaine)</span></p>
+        <p class="reveal"><b>Exemple 2 :</b> $e^{x} \gt 5 \iff e^{x}\gt e^{\ln 5} \iff x \gt \ln 5$</p>
+        <div class="box trap reveal"><b>Piège :</b> $e^x$ est <b>toujours &gt; 0</b>. Donc $e^x\lt -2$ n'a aucune solution, et $e^x \gt -2$ est vrai pour tout $x$.</div>
+      </article>
+
+      <!-- 6 -->
+      <article class="slide" data-say="Les formules de calcul. Retiens surtout : $e^{2x}$, c'est $(e^x)^2$. Ça sert dans la question d.">
+        <div class="kicker reveal">Boîte à outils</div>
+        <h2 class="reveal">Les formules de calcul</h2>
+        <div class="grid2 reveal">
+          <div class="box">$\ln(ab)=\ln a+\ln b$</div>
+          <div class="box">$\ln\big(\tfrac{a}{b}\big)=\ln a-\ln b$</div>
+          <div class="box">$\ln(a^n)=n\ln a$</div>
+          <div class="box">$\ln\big(\tfrac1a\big)=-\ln a$</div>
+          <div class="box">$e^{a+b}=e^a\times e^b$</div>
+          <div class="box">$e^{2x}=(e^{x})^2$</div>
+        </div>
+        <div class="box trap reveal"><b>Piège classique :</b> $\ln(a+b)\neq \ln a+\ln b$. Le ln d'une somme ne se découpe pas.</div>
+      </article>
+
+      <!-- 7 -->
+      <article class="slide" data-say="Quand tu vois plusieurs $e^x$, fais comme si c'était une inconnue X. Tu retombes sur une inéquation de seconde.">
+        <div class="kicker reveal">Astuce</div>
+        <h2 class="reveal">Traiter $e^x$ comme une inconnue</h2>
+        <p class="reveal">Quand $e^x$ apparaît plusieurs fois, pose $X=e^x$ (et retiens que $X\gt 0$). L'inéquation devient une inéquation « normale ».</p>
+        <p class="reveal"><b>Exemple :</b> $2e^x-6\gt 0$. Avec $X=e^x$ : $2X-6\gt 0 \iff X\gt 3$.<br>
+          On revient à $x$ : $e^x\gt 3\iff x\gt \ln 3$.</p>
+        <p class="reveal"><b>Exemple :</b> $e^{2x}-e^x\lt 0 \;\to\; X^2-X\lt 0 \;\to\; X(X-1)\lt 0$. Comme $X\gt 0$, il faut $X-1\lt 0$, donc $e^x\lt 1$, donc $x\lt 0$.</p>
+      </article>
+
+      <!-- 8 -->
+      <article class="slide" data-say="Voilà LA recette. Les 4 questions de l'exo se font toutes avec elle. Prends-la en photo !">
+        <div class="kicker reveal">À retenir</div>
+        <h2 class="reveal">La recette du castor</h2>
+        <ol class="recipe reveal">
+          <li><b>Domaine</b> (s'il y a un ln) : ce qui est dans le ln doit être $\gt 0$.</li>
+          <li><b>Isoler</b> le ln (ou l'exp) tout seul d'un côté. Si $e^x$ apparaît plusieurs fois : pose $X=e^x$.</li>
+          <li><b>Déguiser</b> le nombre de l'autre côté : $0=\ln1$, $1=\ln e$, $k=e^{\ln k}$…</li>
+          <li><b>Enlever</b> ln ou exp des deux côtés : même signe (règle 2). Résoudre, puis <b>croiser avec le domaine</b>.</li>
+        </ol>
+        <p class="reveal hand" style="color:var(--brown)">Bonus : teste une valeur à la calculatrice pour vérifier. Toujours.</p>
+      </article>
+
+      <!-- 9 -->
+      <article class="slide" data-say="Les 4 erreurs qui font perdre le plus de points. La première, c'est d'oublier le domaine.">
+        <div class="kicker reveal">Attention</div>
+        <h2 class="reveal">Les 4 pièges à éviter</h2>
+        <div class="box trap reveal"><b>1. Oublier le domaine.</b> Sans lui, tu donnes des solutions où le ln n'existe même pas.</div>
+        <div class="box trap reveal"><b>2. Multiplier par $(x-2)$</b> pour enlever une fraction dans une inéquation. Son signe change selon $x$ : on passe tout du même côté et on fait un <b>tableau de signes</b>.</div>
+        <div class="box trap reveal"><b>3. Croire que $e$ est une inconnue.</b> $e\approx 2{,}718$ est un nombre, comme $\pi$.</div>
+        <div class="box trap reveal"><b>4. Oublier que $e^x\gt 0$.</b> C'est souvent ce qui débloque tout (question d).</div>
+      </article>
+
+      <!-- 10 -->
+      <article class="slide" data-say="Dernier check avant l'exo. Si tu as tout bon, tu es prête !">
+        <div class="kicker reveal">Mini-quiz</div>
+        <h2 class="reveal">Tu es prête ?</h2>
+        <div class="quiz reveal" data-quiz>
+          <div class="q">1. $\ln(x)\gt 1 \iff$ ?</div>
+          <div class="opts"><button class="opt">$x\gt 1$</button><button class="opt" data-ok="1">$x\gt e$</button><button class="opt">$x\gt 0$</button></div>
+          <div class="fb" data-good="Oui : 1 = ln e, puis on enlève les ln." data-bad="Déguise le 1 : 1 = ln(e)."></div>
+        </div>
+        <div class="quiz reveal" data-quiz>
+          <div class="q">2. $e^{x}\leq 4 \iff$ ?</div>
+          <div class="opts"><button class="opt" data-ok="1">$x\leq \ln 4$</button><button class="opt">$x\leq e^4$</button><button class="opt">$x\geq \ln 4$</button></div>
+          <div class="fb" data-good="Parfait : 4 = e^(ln 4), et exp est croissante." data-bad="4 = e^(ln 4). Et exp est croissante : le sens reste le même."></div>
+        </div>
+        <div class="quiz reveal" data-quiz>
+          <div class="q">3. $e^{x}\lt -1$ a combien de solutions ?</div>
+          <div class="opts"><button class="opt" data-ok="1">Aucune</button><button class="opt">Une infinité</button><button class="opt">Une seule</button></div>
+          <div class="fb" data-good="Oui ! e^x est toujours positif." data-bad="Rappel : e^x est toujours > 0."></div>
+        </div>
+        <p class="reveal" style="margin-top:18px"><button class="btn" data-goto="exo">Go à l'exo 31 →</button></p>
+      </article>
+
+    </div>
+    <div class="deck-nav">
+      <button class="btn ghost small" id="prev">← Avant</button>
+      <span class="count" id="count">1 / 10</span>
+      <button class="btn small" id="next">Suivant →</button>
+    </div>
+    <div class="dots" id="dots"></div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SECTION EXERCICE
+     ========================================================= -->
+<section id="exo" class="view" hidden>
+  <div class="hero" style="padding-top:22px">
+    <div>
+      <p class="who">Résolution pas à pas</p>
+      <h1>L'exercice 31</h1>
+      <p class="muted">Pour chaque étape : lis la question 🤔, cherche 30 secondes, puis clique. C'est comme ça que ça rentre.</p>
+    </div>
+  </div>
+
+  <div class="enonce sketch">
+    <span class="tag">31</span><b>Résoudre les inéquations suivantes.</b>
+    <div class="qgrid">
+      <div><b>a)</b> $\ln\!\left(\dfrac{5x+1}{x-2}\right)\leq 0$</div>
+      <div><b>b)</b> $\ln(x^2+2x)-1\gt 0$</div>
+      <div><b>c)</b> $6e^{x}-1\geq 3-4e^{x}$</div>
+      <div><b>d)</b> $3e^{2x}-9e^{x}\lt 0$</div>
+    </div>
+  </div>
+
+  <div class="qpick" role="tablist">
+    <button data-q="a" aria-selected="true">a</button>
+    <button data-q="b" aria-selected="false">b</button>
+    <button data-q="c" aria-selected="false">c</button>
+    <button data-q="d" aria-selected="false">d</button>
+  </div>
+
+  <!-- ---------------- a ---------------- -->
+  <div class="question active" id="q-a">
+    <h3>a) $\ln\!\left(\dfrac{5x+1}{x-2}\right)\leq 0$</h3>
+    <p class="muted">La plus longue des quatre. Il y a un ln et une fraction : on suit la recette.</p>
+    <div class="steps">
+      <div class="step" data-say="Étape 1 de la recette : le domaine. Ce qui est dans le ln doit être strictement positif.">
+        <div class="st-title"><small>étape 1</small>Le domaine</div>
+        <div class="card">
+          <p class="think">Qu'est-ce qui doit être &gt; 0 pour que ce ln existe ?</p>
+          <p>Il faut $\dfrac{5x+1}{x-2}\gt 0$. C'est un quotient : on fait un <b>tableau de signes</b>.</p>
+          <p>$5x+1=0 \iff x=-\tfrac15$ &nbsp;&nbsp; et &nbsp;&nbsp; $x-2=0\iff x=2$ (valeur interdite).</p>
+          <div class="table-scroll"><table class="signs">
+            <tr><th>$x$</th><td>$-\infty$</td><td></td><td>$-\tfrac15$</td><td></td><td>$2$</td><td></td><td>$+\infty$</td></tr>
+            <tr><th>$5x+1$</th><td></td><td>−</td><td class="z">0</td><td>+</td><td></td><td>+</td><td></td></tr>
+            <tr><th>$x-2$</th><td></td><td>−</td><td></td><td>−</td><td class="z">0</td><td>+</td><td></td></tr>
+            <tr><th>quotient</th><td></td><td><b>+</b></td><td class="z">0</td><td><b>−</b></td><td class="x">‖</td><td><b>+</b></td><td></td></tr>
+          </table></div>
+          <p>Domaine : $\mathcal D = \left]-\infty\,;-\tfrac15\right[\;\cup\;\left]2\,;+\infty\right[$</p>
+          <details class="why"><summary>Pourquoi un tableau de signes ?</summary><div>Un quotient est positif quand le haut et le bas ont le <b>même signe</b>. Le tableau permet de voir, zone par zone, le signe de chacun. $5x+1$ est une fonction affine de coefficient $5\gt 0$ : négative avant $-\frac15$, positive après. Pareil pour $x-2$ autour de $2$.</div></details>
+        </div>
+      </div>
+
+      <div class="step" data-say="Étape 3 : on déguise le 0 en $\ln 1$. Comme ça on a un ln de chaque côté.">
+        <div class="st-title"><small>étapes 2-3</small>Déguiser le 0</div>
+        <div class="card">
+          <p class="think">Le ln est déjà seul à gauche. Comment écrire 0 avec un ln ?</p>
+          <p>$0=\ln 1$, donc l'inéquation devient :</p>
+          $$\ln\!\left(\frac{5x+1}{x-2}\right)\leq \ln 1$$
+          <details class="why"><summary>Pourquoi faire ça ?</summary><div>La règle 2 dit : « ln des deux côtés → on peut enlever les ln ». Mais il faut <b>un ln de chaque côté</b>. Le 0 n'en a pas, donc on l'écrit $\ln 1$, ce qui est la même valeur.</div></details>
+        </div>
+      </div>
+
+      <div class="step" data-say="Étape 4 : on enlève les ln. ln est croissante, donc le signe ≤ ne bouge pas.">
+        <div class="st-title"><small>étape 4</small>Enlever les ln</div>
+        <div class="card">
+          <p class="think">Le sens de l'inégalité change-t-il quand on enlève les ln ?</p>
+          <p>Non : ln est <b>strictement croissante</b> sur $]0;+\infty[$, donc sur $\mathcal D$ :</p>
+          $$\frac{5x+1}{x-2}\leq 1$$
+          <details class="why"><summary>Pourquoi le sens ne change pas ?</summary><div>Une fonction croissante conserve l'ordre : si $\ln A\leq\ln B$ alors $A\leq B$. Ce qui retourne le sens, c'est multiplier par un nombre <b>négatif</b>. Le ln ne fait jamais ça.</div></details>
+        </div>
+      </div>
+
+      <div class="step" data-say="Attention au piège : on NE multiplie PAS par $(x-2)$. On passe tout à gauche.">
+        <div class="st-title"><small>étape 4 (suite)</small>Résoudre sans tomber dans le piège</div>
+        <div class="card">
+          <p class="think">Peut-on multiplier les deux côtés par $(x-2)$ ?</p>
+          <div class="box trap"><b>Non !</b> $x-2$ est parfois positif, parfois négatif : on ne sait pas s'il faut retourner le signe.</div>
+          <p>On passe tout du même côté et on met au même dénominateur :</p>
+          $$\begin{aligned}&\frac{5x+1}{x-2}-1\leq 0\\[4pt]\iff\ &\frac{5x+1-(x-2)}{x-2}\leq 0\\[4pt]\iff\ &\frac{4x+3}{x-2}\leq 0\end{aligned}$$
+          <p>$4x+3=0\iff x=-\tfrac34$. Nouveau tableau :</p>
+          <div class="table-scroll"><table class="signs">
+            <tr><th>$x$</th><td>$-\infty$</td><td></td><td>$-\tfrac34$</td><td></td><td>$2$</td><td></td><td>$+\infty$</td></tr>
+            <tr><th>$4x+3$</th><td></td><td>−</td><td class="z">0</td><td>+</td><td></td><td>+</td><td></td></tr>
+            <tr><th>$x-2$</th><td></td><td>−</td><td></td><td>−</td><td class="z">0</td><td>+</td><td></td></tr>
+            <tr><th>quotient</th><td></td><td>+</td><td class="z">0</td><td><b>−</b></td><td class="x">‖</td><td>+</td><td></td></tr>
+          </table></div>
+          <p>Le quotient est $\leq 0$ sur $\left[-\tfrac34\,;\,2\right[$ <span class="muted">(fermé en $-\frac34$ car le quotient vaut 0 et on veut $\leq$ ; ouvert en 2, valeur interdite)</span>.</p>
+          <details class="why"><summary>Attention au « −(x−2) »</summary><div>$-(x-2) = -x+2$. Donc $5x+1-x+2 = 4x+3$. L'oubli de la parenthèse est l'erreur n°1 ici.</div></details>
+        </div>
+      </div>
+
+      <div class="step" data-say="Dernière étape : on croise avec le domaine. On ne garde que ce qui est dans les deux.">
+        <div class="st-title"><small>étape finale</small>Croiser avec le domaine</div>
+        <div class="card">
+          <p class="think">Quels $x$ sont à la fois dans $\left[-\frac34;2\right[$ ET dans le domaine ?</p>
+          <div id="nl-a"></div>
+          <p>$-\frac34=-0{,}75$ est plus petit que $-\frac15=-0{,}2$. La partie commune est $\left[-\tfrac34\,;-\tfrac15\right[$.</p>
+          <details class="why"><summary>Pourquoi on exclut $-\frac15$ ?</summary><div>En $x=-\frac15$, le quotient vaut 0, et $\ln 0$ n'existe pas. Le domaine l'exclut.</div></details>
+        </div>
+      </div>
+    </div>
+    <div class="stepnav"><button class="btn small" data-next>Étape suivante ↓</button><button class="btn ghost small" data-all>Tout afficher</button></div>
+    <div class="answer">
+      <b>Solution a)</b> $\quad\mathcal S=\left[-\tfrac34\,;-\tfrac15\right[$
+      <div class="tester" data-test="a"><span>Teste un $x$ :</span><input inputmode="decimal" placeholder="ex : -0,5"><button class="btn small">Vérifier</button><span class="res"></span></div>
+    </div>
+  </div>
+
+  <!-- ---------------- b ---------------- -->
+  <div class="question" id="q-b">
+    <h3>b) $\ln(x^2+2x)-1\gt 0$</h3>
+    <p class="muted">Même recette, avec un trinôme du second degré.</p>
+    <div class="steps">
+      <div class="step" data-say="Toujours la même chose en premier : le domaine.">
+        <div class="st-title"><small>étape 1</small>Le domaine</div>
+        <div class="card">
+          <p class="think">Que doit vérifier $x^2+2x$ ?</p>
+          <p>$x^2+2x\gt 0 \iff x(x+2)\gt 0$. Racines $0$ et $-2$ ; trinôme avec $a=1\gt 0$ : positif à l'extérieur des racines.</p>
+          <p>$\mathcal D=\left]-\infty\,;-2\right[\;\cup\;\left]0\,;+\infty\right[$</p>
+          <details class="why"><summary>Pourquoi « à l'extérieur des racines » ?</summary><div>Un trinôme $ax^2+bx+c$ est du signe de $a$ à l'extérieur de ses racines, et du signe opposé entre elles. Ici $a=1\gt 0$.</div></details>
+        </div>
+      </div>
+      <div class="step" data-say="On isole le ln, puis on déguise le 1 en $\ln e$.">
+        <div class="st-title"><small>étapes 2-3</small>Isoler et déguiser</div>
+        <div class="card">
+          <p class="think">Comment isoler le ln ? Et comment écrire 1 avec un ln ?</p>
+          <p>On ajoute 1 des deux côtés : $\ln(x^2+2x)\gt 1$. Puis $1=\ln e$ :</p>
+          $$\ln(x^2+2x)\gt \ln e$$
+        </div>
+      </div>
+      <div class="step" data-say="On enlève les ln : le sens reste &gt;. Et souviens-toi, e est juste un nombre.">
+        <div class="st-title"><small>étape 4</small>Enlever les ln et résoudre</div>
+        <div class="card">
+          <p class="think">Après avoir enlevé les ln, quelle inéquation obtient-on ?</p>
+          $$x^2+2x\gt e$$$$\iff x^2+2x-e\gt 0$$
+          <p>C'est un trinôme avec $a=1$, $b=2$, $c=-e$ :</p>
+          $$\Delta=b^2-4ac=4+4e$$$$\Delta=4(1+e)\gt 0$$
+          $$x_{1,2}=\frac{-2\pm 2\sqrt{1+e}}{2}=-1\pm\sqrt{1+e}$$
+          <p>$a\gt 0$ donc $x^2+2x-e\gt 0$ <b>à l'extérieur</b> des racines : $x\lt -1-\sqrt{1+e}$ ou $x\gt -1+\sqrt{1+e}$.</p>
+          <details class="why"><summary>Simplifier $\sqrt{4(1+e)}$</summary><div>$\sqrt{4(1+e)}=\sqrt4\times\sqrt{1+e}=2\sqrt{1+e}$. Puis on divise tout par 2.</div></details>
+        </div>
+      </div>
+      <div class="step" data-say="Le domaine est automatiquement respecté ici. Je t'explique pourquoi.">
+        <div class="st-title"><small>étape finale</small>Croiser avec le domaine</div>
+        <div class="card">
+          <p class="think">Faut-il retirer quelque chose à cause du domaine ?</p>
+          <p>Non : si $x^2+2x\gt e$, alors forcément $x^2+2x\gt 0$ (car $e\gt 0$). Les solutions sont donc déjà dans le domaine.</p>
+          <p class="muted">Vérif à la calculatrice : $-1-\sqrt{1+e}\approx-2{,}93 \lt -2$ et $-1+\sqrt{1+e}\approx 0{,}93\gt 0$. Cohérent.</p>
+          <div id="nl-b"></div>
+        </div>
+      </div>
+    </div>
+    <div class="stepnav"><button class="btn small" data-next>Étape suivante ↓</button><button class="btn ghost small" data-all>Tout afficher</button></div>
+    <div class="answer">
+      <b>Solution b)</b> $\quad\mathcal S=\left]-\infty\,;-1-\sqrt{1+e}\right[\;\cup\;\left]-1+\sqrt{1+e}\,;+\infty\right[$
+      <div class="tester" data-test="b"><span>Teste un $x$ :</span><input inputmode="decimal" placeholder="ex : 2"><button class="btn small">Vérifier</button><span class="res"></span></div>
+    </div>
+  </div>
+
+  <!-- ---------------- c ---------------- -->
+  <div class="question" id="q-c">
+    <h3>c) $6e^{x}-1\geq 3-4e^{x}$</h3>
+    <p class="muted">Pas de ln ici : pas de domaine. $e^x$ existe pour tout $x$.</p>
+    <div class="steps">
+      <div class="step" data-say="Astuce : fais comme si $e^x$ était une inconnue X. C'est une inéquation de collège !">
+        <div class="st-title"><small>étape 2</small>Isoler $e^x$</div>
+        <div class="card">
+          <p class="think">Si on remplace $e^x$ par $X$, ça donne quoi ?</p>
+          <p>$6X-1\geq 3-4X$. On regroupe les $X$ à gauche, les nombres à droite :</p>
+          $$6X+4X\geq 3+1 \iff 10X\geq 4 \iff X\geq \tfrac{2}{5}$$
+          <p>Donc $e^{x}\geq \frac25$.</p>
+          <details class="why"><summary>Pourquoi on peut diviser par 10 sans retourner ?</summary><div>10 est positif. On ne retourne le sens que si on divise par un nombre négatif.</div></details>
+        </div>
+      </div>
+      <div class="step" data-say="On déguise $\frac25$ en $e^{\ln(2/5)}$ — possible car $\frac25 \gt 0$.">
+        <div class="st-title"><small>étapes 3-4</small>Déguiser et enlever l'exp</div>
+        <div class="card">
+          <p class="think">Comment écrire $\frac25$ sous forme d'exponentielle ?</p>
+          <p>$\frac25\gt 0$, donc $\frac25=e^{\ln(2/5)}$ :</p>
+          $$e^{x}\geq e^{\ln(2/5)} \iff x\geq \ln\!\big(\tfrac25\big)$$
+          <p class="muted">exp est croissante, le sens reste $\geq$. Valeur : $\ln\frac25=-\ln\frac52\approx-0{,}92$.</p>
+          <div id="nl-c"></div>
+          <details class="why"><summary>Autre façon de le dire</summary><div>On applique ln des deux côtés (les deux sont $\gt 0$) : $\ln(e^x)\geq\ln\frac25$, et $\ln(e^x)=x$.</div></details>
+        </div>
+      </div>
+    </div>
+    <div class="stepnav"><button class="btn small" data-next>Étape suivante ↓</button><button class="btn ghost small" data-all>Tout afficher</button></div>
+    <div class="answer">
+      <b>Solution c)</b> $\quad\mathcal S=\left[\ln\tfrac25\,;+\infty\right[$ <span class="muted">(ou $\left[-\ln\tfrac52;+\infty\right[$, c'est pareil)</span>
+      <div class="tester" data-test="c"><span>Teste un $x$ :</span><input inputmode="decimal" placeholder="ex : 0"><button class="btn small">Vérifier</button><span class="res"></span></div>
+    </div>
+  </div>
+
+  <!-- ---------------- d ---------------- -->
+  <div class="question" id="q-d">
+    <h3>d) $3e^{2x}-9e^{x}\lt 0$</h3>
+    <p class="muted">La clé : $e^{2x}=(e^x)^2$ et $e^x\gt 0$.</p>
+    <div class="steps">
+      <div class="step" data-say="$e^{2x}$, c'est $e^x$ au carré. Donc on peut factoriser par $e^x$.">
+        <div class="st-title"><small>étape 2</small>Voir le facteur commun</div>
+        <div class="card">
+          <p class="think">Qu'ont en commun $3e^{2x}$ et $9e^{x}$ ?</p>
+          <p>$3e^{2x}=3\,e^x\cdot e^x$ et $9e^x=3\cdot 3\,e^x$. On factorise par $3e^x$ :</p>
+          $$3e^{x}\,(e^{x}-3)\lt 0$$
+          <details class="why"><summary>Avec la méthode $X=e^x$</summary><div>$3X^2-9X\lt 0\iff 3X(X-3)\lt 0$. C'est la même chose, écrite avec $X$.</div></details>
+        </div>
+      </div>
+      <div class="step" data-say="Le déclic : $3e^x$ est toujours positif. Il ne change pas le signe, on peut l'ignorer.">
+        <div class="st-title"><small>étape 2 (suite)</small>Le déclic : $e^x\gt 0$</div>
+        <div class="card">
+          <p class="think">Quel est le signe de $3e^x$ ?</p>
+          <p>Toujours <b>strictement positif</b>. Un produit (positif) × (truc) est négatif <b>exactement quand le truc est négatif</b>. Donc :</p>
+          $$3e^x(e^x-3)\lt 0 \iff e^{x}-3\lt 0\iff e^x\lt 3$$
+        </div>
+      </div>
+      <div class="step" data-say="On finit comme d'habitude : on déguise 3 en $e^{\ln 3}$ et on enlève l'exp.">
+        <div class="st-title"><small>étapes 3-4</small>Déguiser et enlever l'exp</div>
+        <div class="card">
+          $$e^{x}\lt e^{\ln 3}\iff x\lt \ln 3$$
+          <p class="muted">$\ln 3\approx 1{,}10$.</p>
+          <div id="nl-d"></div>
+        </div>
+      </div>
+    </div>
+    <div class="stepnav"><button class="btn small" data-next>Étape suivante ↓</button><button class="btn ghost small" data-all>Tout afficher</button></div>
+    <div class="answer">
+      <b>Solution d)</b> $\quad\mathcal S=\left]-\infty\,;\ln 3\right[$
+      <div class="tester" data-test="d"><span>Teste un $x$ :</span><input inputmode="decimal" placeholder="ex : 1"><button class="btn small">Vérifier</button><span class="res"></span></div>
+    </div>
+  </div>
+
+  <div class="box ok" style="margin-top:34px">
+    <b>Le résumé en une phrase :</b> domaine d'abord, puis on écrit les deux côtés avec un ln (ou une exp), puis on les enlève sans toucher au signe, et on croise avec le domaine.
+  </div>
+</section>
+
+</main>
+<footer><div class="wrap"><a href="../">← Tous les chapitres</a></div></footer>
+<script src="ln.js"></script>
+</body>
+</html>
